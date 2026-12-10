@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code workspace state
+.vscode/
+
+# Local output artifacts
+output/*.tmp

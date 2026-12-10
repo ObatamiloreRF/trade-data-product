@@ -46,7 +46,42 @@ flowchart LR
 
 ## Setup and Execution
 
-[Placeholder - implementation package must provide the exact setup and commands]
+### Requirements
+
+- Python 3.11 or newer
+- `pytest` for tests
+
+### Setup
+
+From the repository root:
+
+```text
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
+
+For the currently configured environment, the executable Python can also be selected directly by the workspace.
+
+### Run
+
+```text
+python -m trade_data_product
+```
+
+The command reads:
+
+- `fixtures/baseline/source_a.csv`
+- `fixtures/baseline/source_b.csv`
+- `config/approved/mappings.json`
+
+It writes canonical, consumption, quality, reconciliation and disposition artifacts under `output/`.
+
+### Tests
+
+```text
+python -m pytest tests -q
+```
 
 ## Data Processing Workflow
 
@@ -66,11 +101,32 @@ AI assists source onboarding by proposing source-to-target mappings and identify
 
 Human reviewers approve, reject or modify proposals. Only approved configuration enters runtime execution.
 
+The proposed mapping file is preserved in `config/proposed/`, and the approved runtime configuration is preserved in `config/approved/mappings.json`. The AI tool itself has not yet been selected or exercised, so no fabricated AI output or productivity improvement is claimed.
+
 ## Quality Engineering
 
 Quality checks cover mapping, missing values, invalid numeric values, currency formats, duplicate identifiers, conflicting records, reconciliation, trade-value calculations and currency-safe aggregation.
 
-Actual test commands and validation results will be documented after implementation and quality execution.
+Implemented tests cover source adapters, mapping validation, proposal separation, Decimal conversion, currency normalization, duplicate behavior, reconciliation, publication and baseline/extended pipeline integration.
+
+## Quality Evidence
+
+At Milestone 5 implementation validation:
+
+- Complete pytest suite: `28 passed`
+- Workspace/Pylance diagnostics: no errors found
+- Baseline input records: `4`
+- Published records: `4`
+- Quarantined records: `0`
+- Excluded records: `0`
+- Reconciliation: successful with no unaccounted records
+
+Baseline currency-safe consumption:
+
+- `EQ_US / USD`: 3 trades, traded value `147550.00`
+- `EQ_UK / GBP`: 1 trade, traded value `375.00`
+
+These results are implementation execution evidence, not a claim of final product acceptance.
 
 ## Assumptions and Limitations
 

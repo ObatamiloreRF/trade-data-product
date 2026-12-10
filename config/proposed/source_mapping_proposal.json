@@ -1,0 +1,44 @@
+{
+  "proposal_id": "MAP-001",
+  "status": "approved",
+  "generated_by": "AI-assisted proposal; tool not yet selected",
+  "review_status": "approved_by_human",
+  "mappings": {
+    "SOURCE_A": {
+      "Trade_ID": "trade_id",
+      "Book": "book",
+      "Instrument": "instrument",
+      "Quantity": "quantity",
+      "Price": "price",
+      "Currency": "currency"
+    },
+    "SOURCE_B": {
+      "Transaction_Ref": "trade_id",
+      "Portfolio": "book",
+      "Security": "instrument",
+      "Units": "quantity",
+      "Trade_Price": "price",
+      "CCY": "currency"
+    }
+  },
+  "rationale": {
+    "Trade_ID": "Direct identifier mapping to canonical trade_id.",
+    "Transaction_Ref": "Direct source identifier mapping to canonical trade_id.",
+    "Book": "Book and Portfolio both represent the trade book or portfolio.",
+    "Instrument": "Instrument and Security represent the traded instrument.",
+    "Quantity": "Quantity and Units represent traded quantity.",
+    "Price": "Price and Trade_Price represent executed price.",
+    "Currency": "Currency and CCY represent the trade currency."
+  },
+  "uncertainties": [
+    "The AI tool and actual generated proposal have not yet been selected or captured.",
+    "Identifier and currency normalization remain governed by approved data-quality rules.",
+    "Financial precision and boundary outcomes remain pending separate approval."
+  ],
+  "human_decision": {
+    "status": "approved",
+    "reviewed_by": "Human developer",
+    "approved_at": "2026-12-09",
+    "notes": "Approved source-to-target mapping proposal."
+  }
+}

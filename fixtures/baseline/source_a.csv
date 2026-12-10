@@ -1,0 +1,3 @@
+Trade_ID,Book,Instrument,Quantity,Price,Currency
+T001,EQ_US,AAPL,100,185.50,USD
+T002,EQ_US,MSFT,200,420.00,USD

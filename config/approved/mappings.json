@@ -1,0 +1,29 @@
+{
+  "status": "approved",
+  "mappings": {
+    "SOURCE_A": {
+      "Trade_ID": "trade_id",
+      "Book": "book",
+      "Instrument": "instrument",
+      "Quantity": "quantity",
+      "Price": "price",
+      "Currency": "currency"
+    },
+    "SOURCE_B": {
+      "Transaction_Ref": "trade_id",
+      "Portfolio": "book",
+      "Security": "instrument",
+      "Units": "quantity",
+      "Trade_Price": "price",
+      "CCY": "currency"
+    }
+  },
+  "approval_status": "approved",
+  "proposal_id": "MAP-001",
+  "human_decision": {
+    "status": "approved",
+    "reviewed_by": "Human developer",
+    "approved_at": "2026-12-09",
+    "notes": "Approved source-to-target mapping proposal."
+  }
+}

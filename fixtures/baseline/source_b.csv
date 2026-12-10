@@ -1,0 +1,3 @@
+Transaction_Ref,Portfolio,Security,Units,Trade_Price,CCY
+TX100,EQ_UK,VOD,500,0.75,GBP
+TX101,EQ_US,NVDA,50,900.00,USD
