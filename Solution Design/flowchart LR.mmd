@@ -1,0 +1,10 @@
+flowchart LR
+    S[Source Schema] --> I[AI Mapping Input]
+    C[Canonical Contract] --> I
+    I --> A[AI Mapping Proposal]
+    A --> V[Deterministic Structural Validation]
+    V --> H[Human Review]
+    H -->|Approve| P[Approved Mapping Configuration]
+    H -->|Reject or Modify| R[Rejected or Corrected Proposal]
+    P --> X[Runtime Configuration Validation]
+    X --> T[Deterministic Pipeline]
