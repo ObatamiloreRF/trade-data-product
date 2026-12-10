@@ -2,36 +2,36 @@
 
 ## Quality Dimensions
 
-The solution must support completeness, validity, uniqueness, consistency, traceability, and reconciliation checks for both source datasets.
+The product must support completeness, validity, uniqueness, consistency, traceability and reconciliation checks for supported source datasets.
 
 ## Data Quality Requirements Register
 
-| ID | Dimension | Requirement | Authoritative Source | Origin Classification | Priority | Acceptance Criteria Reference | Approval Status | Disposition |
-|---|---|---|---|---|---|---|---|---|
-| DQR-1 | Completeness | Required canonical fields must be checked for null or empty values. | `assessment.md` — handle missing values | Explicit outcome | High | AC-5 | Proposed | Finding and final disposition require approval |
-| DQR-2 | Completeness | Missing values must not be silently replaced, inferred, or imputed. | Human-directed control | Human-directed | High | AC-5, AC-6 | Proposed | Investigate, correct only by approved rule, or reject/quarantine |
-| DQR-3 | Completeness | Every missing-value finding must identify the source record and affected canonical field where available. | `assessment.md` — quality handling | Derived / Proposed | High | AC-5, AC-6 | Proposed | Traceability required |
-| DQR-4 | Validity | Quantity must be checked according to an approved numeric and boundary policy. | `assessment.md` — standardize data types and invalid values | Explicit in principle | High | AC-4, AC-5 | Requires human approval | Do not classify negative, zero, or fractional quantities without a rule |
-| DQR-5 | Validity | Price must be checked according to an approved numeric and boundary policy. | `assessment.md` — standardize data types and invalid values | Explicit in principle | High | AC-4, AC-5 | Requires human approval | Do not classify negative, zero, or fractional prices without a rule |
-| DQR-6 | Validity | Invalid numeric types must be flagged and retained as traceable findings. | `assessment.md` — invalid values | Derived | High | AC-5 | Proposed | Rejection or investigation requires approval |
-| DQR-7 | Validity | Non-finite numeric values, if present, must be treated as invalid rather than processed. | Human-directed data safety rule | Proposed enhancement | Medium | AC-5 | Requires human approval | Reject or quarantine |
-| DQR-8 | Validity / Consistency | Currency formatting and allowable currency values require approved rules. | `assessment.md` — currency is canonical; permits inconsistent identifiers | Derived / Proposed | Medium | AC-4, AC-5 | Requires human approval | Uppercase or whitespace behavior is not pre-approved |
-| DQR-9 | Consistency | A record is valid only when its source mapping and canonical representation remain consistent with the approved mapping rules. | `assessment.md` — mapping and standardization | Derived | High | AC-3, AC-5 | Proposed | Finding required |
-| DQR-10 | Consistency | `trade_value` must be checked against the approved quantity and price calculation. | `assessment.md` — canonical trade value | Derived | High | AC-7 | Requires human approval | Recalculate only under an approved rule |
-| DQR-11 | Consistency | Source identifiers must not be reformatted into different business meanings without approval. | Human-directed control | Human-directed | High | AC-3, AC-10 | Proposed | Preservation preferred |
-| DQR-12 | Correction | A record may be corrected only through a documented deterministic rule approved by a human. | Human-directed governance objective | Human-directed | High | AC-5, AC-6 | Requires human approval | Correction must remain traceable |
-| DQR-13 | Correction | Corrected records must preserve original input values and a finding describing the applied approved correction. | Human-directed traceability objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Maintain source-to-corrected lineage |
-| DQR-14 | Disposition | Missing, invalid, duplicate, or inconsistent records must receive an approved final disposition: accept, reject, quarantine, or investigate. | `assessment.md` — handle missing or invalid values | Derived | High | AC-5, AC-6 | Requires human approval | No silent discard |
-| DQR-15 | Uniqueness | Duplicate detection must first distinguish exact duplicate records within one source from conflicting records within that source. | Human-directed duplicate refinement | Derived / Proposed | High | AC-5 | Requires human approval | Separate findings and dispositions |
-| DQR-16 | Uniqueness | An exact duplicate may be detected when source and relevant source record attributes indicate the same source record, subject to an approved rule. | `assessment.md` — permits duplicate quality issues | Proposed enhancement | High | AC-5 | Requires human approval | Do not assume global uniqueness |
-| DQR-17 | Uniqueness | A conflicting duplicate must be detected when records in the same source share an identifier but contain conflicting business attributes. | Human-directed duplicate refinement | Proposed enhancement | High | AC-5 | Requires human approval | Do not overwrite or merge without approval |
-| DQR-18 | Uniqueness | Identical trade identifiers appearing in different source systems must not automatically be interpreted as duplicate trades. | Human-directed refinement | Human-directed | High | AC-5 | Proposed | Preserve source-specific provenance |
-| DQR-19 | Uniqueness | The use of a composite identity based on `source_system` and `trade_id` must remain a proposal until approved. | Human-directed design boundary | Proposed business decision | Medium | AC-5 | Requires human approval | Technical implementation deferred |
-| DQR-20 | Traceability | Each rejected or excluded source record must remain identifiable through a quality finding or exception record. | Human-directed traceability objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval for separate report format | No silent record loss |
-| DQR-21 | Traceability | Quality findings must identify the source, source row or trade identifier where available, rule ID, severity, and finding detail. | Human-directed reporting objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Detailed structure deferred |
-| DQR-22 | Traceability | Quality findings must remain distinguishable from final record disposition. | Human-directed reconciliation objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Finding may exist before or after correction |
-| DQR-23 | Traceability | A corrected record must remain linked to its original value and all applied findings or corrections. | Human-directed traceability objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Lineage required |
-| DQR-24 | Reconciliation | Every input record must be accounted for by exactly one final disposition or an explicit processing error category. | Human-directed reconciliation objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Exact formulas deferred |
-| DQR-25 | Reconciliation | Final disposition counts must reconcile to total input records. | Human-directed reconciliation objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Report structure deferred |
-| DQR-26 | Reconciliation | Quality finding counts may overlap when multiple rules affect the same record and must not be used as a substitute for final disposition reconciliation. | Human-directed reconciliation objective | Proposed enhancement | Medium | AC-5, AC-6 | Requires human approval | Category model deferred |
-| DQR-27 | Reconciliation | Processing must not create unexplained record loss or duplication between input, quality findings, corrected records, and final output. | Human-directed reconciliation objective | Proposed enhancement | High | AC-5, AC-6 | Requires human approval | Exact reconciliation mechanism deferred |
+| ID | Dimension | Requirement | Origin Classification | Priority | Approval Status |
+|---|---|---|---|---|---|
+| DQR-1 | Completeness | Required canonical fields must be checked for null or empty values. | Product requirement | High | Proposed |
+| DQR-2 | Completeness | Missing values must not be inferred or imputed without an approved rule. | Human-directed control | High | Proposed |
+| DQR-3 | Traceability | Missing-value findings must identify the source record and affected field. | Product requirement | High | Proposed |
+| DQR-4 | Validity | Quantity must follow approved numeric and boundary rules. | Product requirement | High | Requires human approval |
+| DQR-5 | Validity | Price must follow approved numeric and boundary rules. | Product requirement | High | Requires human approval |
+| DQR-6 | Validity | Invalid numeric types must be flagged and retained traceably. | Product requirement | High | Proposed |
+| DQR-7 | Validity | Non-finite numeric values must not be processed as valid numbers. | Product requirement | Medium | Proposed |
+| DQR-8 | Currency | Currency formatting and supported values require approved rules. | Product requirement | Medium | Requires human approval |
+| DQR-9 | Consistency | Canonical records must remain consistent with approved mappings. | Product requirement | High | Proposed |
+| DQR-10 | Financial Consistency | Trade value must follow the approved quantity-times-price rule. | Derived product requirement | High | Requires human approval |
+| DQR-11 | Identifier Integrity | Source identifiers must not be reformatted into different meanings without approval. | Human-directed control | High | Proposed |
+| DQR-12 | Correction | Corrections may use only approved deterministic rules. | Governance requirement | High | Requires human approval |
+| DQR-13 | Traceability | Corrections must preserve original values and correction findings. | Governance requirement | High | Requires human approval |
+| DQR-14 | Disposition | Every invalid or incomplete record must receive an approved final disposition. | Product requirement | High | Requires human approval |
+| DQR-15 | Uniqueness | Exact duplicates and conflicting source-local records must be distinguished. | Product requirement | High | Proposed |
+| DQR-16 | Uniqueness | Exact duplicates within a source may be excluded with traceability. | Approved human decision | High | Approved |
+| DQR-17 | Uniqueness | Conflicting records sharing an identifier must be quarantined without arbitrary selection. | Approved human decision | High | Approved |
+| DQR-18 | Uniqueness | Identical identifiers across sources remain separate source records. | Approved human decision | High | Approved |
+| DQR-19 | Composite Identity | `(source_system, trade_id)` is the proposed canonical uniqueness key. | Human-approved design direction | Medium | Proposed |
+| DQR-20 | Traceability | Rejected or excluded records must remain identifiable through findings or exception records. | Product requirement | High | Proposed |
+| DQR-21 | Traceability | Findings must identify source, row, rule, field and reason where available. | Product requirement | High | Proposed |
+| DQR-22 | Traceability | Findings must remain separate from final dispositions. | Product requirement | High | Proposed |
+| DQR-23 | Traceability | Corrected records must remain linked to original values and corrections. | Product requirement | High | Proposed |
+| DQR-24 | Reconciliation | Every input record must have exactly one final disposition or explicit processing error. | Product requirement | High | Proposed |
+| DQR-25 | Reconciliation | Final disposition counts must reconcile to total input records. | Product requirement | High | Proposed |
+| DQR-26 | Reconciliation | Finding counts may overlap and must not replace disposition reconciliation. | Product requirement | Medium | Proposed |
+| DQR-27 | Reconciliation | Processing must not create unexplained record loss or duplication. | Product requirement | High | Proposed |

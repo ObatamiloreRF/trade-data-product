@@ -2,32 +2,32 @@
 
 ## Scope
 
-The solution must ingest the two assessment source datasets, map them into a canonical trade structure, handle source records, publish a consolidated standardized Trade dataset, and provide one consumption-ready example.
+The product must ingest supported trade sources, map them into a canonical trade structure, handle source records, publish standardized output and provide reusable consumption.
 
 ## Functional Requirements Register
 
-| ID | Category | Requirement | Authoritative Source | Origin Classification | Priority | Acceptance Criteria Reference | Approval Status | Reclassification / Cross-Reference |
-|---|---|---|---|---|---|---|---|---|
-| FR-1 | Functional / Ingestion | The solution must read Source A trade data. | `assessment.md` — Part A | Explicit | High | AC-1 | Proposed | — |
-| FR-2 | Functional / Ingestion | The solution must read Source B trade data. | `assessment.md` — Part A | Explicit | High | AC-2 | Proposed | — |
-| FR-3 | Functional / Mapping | The solution must support the Source A fields `Trade_ID`, `Book`, `Instrument`, `Quantity`, `Price`, and `Currency`. | `assessment.md` — example Source A schema | Explicit | High | AC-1, AC-3 | Proposed | Mapping detail: MTR-1 to MTR-6 |
-| FR-4 | Functional / Mapping | The solution must support the Source B fields `Transaction_Ref`, `Portfolio`, `Security`, `Units`, `Trade_Price`, and `CCY`. | `assessment.md` — example Source B schema | Explicit | High | AC-2, AC-3 | Proposed | Mapping detail: MTR-7 to MTR-12 |
-| FR-5 | Functional / Mapping | The solution must map both source schemas into the canonical Trade attributes. | `assessment.md` — Parts A and B | Explicit | High | AC-3 | Proposed | Canonical detail: DR-1 to DR-8 |
-| FR-6 | Functional / Standardization | Schema and canonical field-name standardization must map source fields to lowercase canonical names without changing source business meanings without approval. | `assessment.md` — standardize field names | Derived | High | AC-3, AC-4 | Proposed | Data standardization detail: DR-9 to DR-12 |
-| FR-7 | Functional / Transformation | Source quantity and price values must be converted to standardized numeric representations, subject to approved numeric and validity rules. | `assessment.md` — standardize data types | Explicit in principle / Derived | High | AC-4 | Proposed | Numeric policies: DR-13 to DR-16; quality rules: DQR-4 to DQR-7 |
-| FR-8 | Functional / Standardization | Currency representation normalization must only apply a documented, approved deterministic rule. | `assessment.md` — inconsistent identifiers are permitted examples; no mandatory cleansing rule | Proposed enhancement | Low | AC-4 | Requires human approval | Data rule: DR-17; quality rule: DQR-8 |
-| FR-9 | Functional / Mapping | The solution must preserve the originating source system in `source_system` for every consolidated trade record. | `assessment.md` — canonical model | Explicit | High | AC-3 | Proposed | Canonical data rule: DR-3 |
-| FR-10 | Functional / Calculation | The solution must calculate trade value as quantity multiplied by price for accepted trades if this rule is human-approved. | `assessment.md` — canonical model includes trade value | Derived | High | AC-7 | Requires human approval | Data rules: DR-18 to DR-21 |
-| FR-11 | Functional / Quality Handling | The solution must distinguish valid records, approved deterministic corrections, rejected or quarantined records, and records requiring further investigation. | `assessment.md` — handle missing or invalid values | Explicit outcome / Derived handling classifications | High | AC-5, AC-6 | Requires human approval | Data-quality rules: DQR-9 to DQR-14 |
-| FR-12 | Functional / Quality Handling | The solution must identify exact duplicates within the same source and conflicting records sharing a source-local identifier separately from identical identifiers occurring across different source systems. | `assessment.md` — permits duplicate-quality examples | Derived | High | AC-5 | Requires human approval | Data-quality rules: DQR-15 to DQR-19 |
-| FR-13 | Functional / Publication | The solution must produce one consolidated standardized Trade dataset. | `assessment.md` — Part A | Explicit | High | AC-9 | Proposed | Output contract: DR-22 to DR-24 |
-| FR-14 | Functional / Reporting | Rejected or excluded records must remain traceable through a quality finding or exception record rather than being silently lost. | `assessment.md` — handle missing or invalid values | Derived / Proposed reporting enhancement | High | AC-5, AC-6 | Requires human approval for separate output format | Consolidated under DQR-20 to DQR-23 |
-| FR-15 | Functional / Reporting | Every input record must be accounted for through reconciled final disposition categories, while quality findings remain separate from final disposition. | Human-directed refinement of assessment quality handling | Proposed enhancement | Medium | AC-5, AC-6 | Requires human approval | Reconciliation design: DQR-24 to DQR-27 |
-| FR-16 | Functional / Consumption | The solution must provide at least one reusable consumption example without combining monetary trade values across different currencies unless an approved FX methodology is available. | `assessment.md` — Part B; volume or traded-value example | Explicit purpose / Proposed aggregation choice | High | AC-8 | Proposed; aggregation grouping requires approval | Data rule: DR-25; consumption example should avoid unsupported FX |
-| FR-17 | Functional / Documentation | The solution must document source-to-target mappings and the approved transformations or quality behaviors applied. | `assessment.md` — Part B | Explicit | High | AC-10 | Proposed | Mapping detail: MTR-1 onward |
-| FR-18 | Functional / AI Demonstration | The solution must demonstrate one bounded AI-assisted engineering activity that addresses a named engineering problem and provides observable improvement evidence. | `assessment.md` — Part C | Explicit | High | AC-11 | Proposed | AI governance: AIGR-1 to AIGR-7 |
-| FR-19 | Functional / AI Demonstration | The AI demonstration must explain the tool, generated recommendation or output, human review, corrections, validation evidence, limitations, and future improvements. | `assessment.md` — Part C | Explicit | High | AC-11 | Proposed | AI evidence: AIGR-8 to AIGR-12 |
-| FR-20 | Functional / Engineering Quality | Core transformations and applicable quality checks must have basic automated tests or executable validation checks. | `assessment.md` — Part D | Explicit | High | AC-12 | Proposed | NFR register: NFR-8 to NFR-10 |
-| FR-21 | Functional / Engineering Quality | The solution must provide clear setup and execution instructions. | `assessment.md` — Part D | Explicit | High | AC-12, AC-13 | Proposed | NFR-14 |
-| FR-22 | Functional / Error Handling | Record-level quality failures must be handled without silently losing records, while pipeline-level execution failures must produce clear, actionable errors. | `assessment.md` — appropriate error handling | Derived | High | AC-5, AC-12, AC-14 | Proposed | NFR-11 to NFR-13 |
-| FR-23 | Functional / Dependency Constraints | The solution should avoid undocumented credentials, live services, and unnecessary infrastructure dependencies. | Human-directed proportionate implementation objective | Proposed enhancement | Low | AC-13 | Requires human approval | Reclassified to NFR-15 |
+| ID | Category | Requirement | Origin Classification | Priority | Approval Status |
+|---|---|---|---|---|---|
+| FR-1 | Ingestion | The product must read supported Source A trade data. | Product requirement | High | Proposed |
+| FR-2 | Ingestion | The product must read supported Source B trade data. | Product requirement | High | Proposed |
+| FR-3 | Mapping | The product must support Source A trade fields for identifier, book, instrument, quantity, price and currency. | Product requirement | High | Proposed |
+| FR-4 | Mapping | The product must support Source B trade fields for identifier, portfolio, security, units, trade price and currency. | Product requirement | High | Proposed |
+| FR-5 | Canonical Mapping | The product must map both source schemas into the canonical Trade attributes. | Product requirement | High | Proposed |
+| FR-6 | Standardization | Canonical field names and approved text normalization must not change source business meaning. | Product requirement | High | Proposed |
+| FR-7 | Transformation | Quantity and price values must be converted to approved numeric representations. | Product requirement | High | Proposed |
+| FR-8 | Standardization | Currency normalization must use a documented, approved deterministic rule. | Product requirement | Medium | Requires human approval |
+| FR-9 | Provenance | The product must preserve the originating source system on every consolidated trade. | Product requirement | High | Proposed |
+| FR-10 | Calculation | The product must calculate trade value from valid quantity and price values after the financial rule is approved. | Derived product requirement | High | Requires human approval |
+| FR-11 | Quality Handling | The product must distinguish valid records, approved corrections, quarantine outcomes and excluded records. | Product requirement | High | Requires human approval |
+| FR-12 | Uniqueness | The product must evaluate duplicates using source-local composite identity and distinguish exact duplicates, conflicting groups and cross-source collisions. | Product requirement | High | Proposed |
+| FR-13 | Publication | The product must publish a consolidated standardized Trade dataset. | Product requirement | High | Proposed |
+| FR-14 | Traceability | Rejected or excluded records must remain identifiable through a quality finding or exception record. | Product requirement | High | Proposed |
+| FR-15 | Reconciliation | Every input record must be accounted for through reconciled final dispositions while quality findings remain separate. | Product requirement | High | Requires human approval |
+| FR-16 | Consumption | The product must provide at least one reusable currency-safe consumption example. | Product requirement | High | Proposed |
+| FR-17 | Documentation | The product must document source-to-target mappings and approved transformations. | Product requirement | High | Proposed |
+| FR-18 | AI Engineering | The product must demonstrate an AI-assisted source-onboarding or mapping capability that improves an identifiable engineering task. | AI product requirement | High | Proposed |
+| FR-19 | AI Evidence | AI usage must include the tool, output, human review, corrections, validation evidence, limitations and future improvements. | Governance requirement | High | Proposed |
+| FR-20 | Engineering Quality | Core mappings and quality checks must have automated or executable validation. | Engineering requirement | High | Proposed |
+| FR-21 | Usability | The product must provide clear setup and execution instructions. | Engineering requirement | High | Proposed |
+| FR-22 | Error Handling | Record-level quality failures and pipeline-level execution failures must remain distinguishable. | Engineering requirement | High | Proposed |
+| FR-23 | Portability | The product should avoid undocumented credentials, live services and unnecessary infrastructure dependencies. | Product constraint | Low | Proposed |

@@ -1,37 +1,33 @@
 # Source-to-Target Mapping
 
-## Mapping Purpose
-
-Source-to-target mappings must preserve source business meaning, define approved standardization, and provide traceability from each canonical attribute to its originating source field.
-
 ## Source A Mapping
 
-| ID | Source Field | Target Field | Authoritative Source | Transformation / Rule | Origin Classification | Null or Invalid Value Rule | Quality Rule | Approval Status |
-|---|---|---|---|---|---|---|---|---|
-| MTR-1 | `Trade_ID` | `trade_id` | `assessment.md` — Source A schema | Preserve the source identifier as a string; no generated or replacement identifier. | Explicit | Missing or malformed values require approved handling. | Completeness and source-local uniqueness checks. | Proposed |
-| MTR-2 | `Book` | `book` | `assessment.md` — Source A schema | Map directly to canonical `book`; no meaning-changing cleansing without approval. | Explicit | Missing values require approved handling. | Completeness and consistency checks. | Proposed |
-| MTR-3 | `Instrument` | `instrument` | `assessment.md` — Source A schema | Map directly to canonical `instrument`; no case or symbol normalization without approval. | Explicit | Missing values require approved handling. | Completeness and identifier preservation checks. | Proposed |
-| MTR-4 | `Quantity` | `quantity` | `assessment.md` — Source A schema | Convert to an approved numeric representation for accepted records. | Explicit in principle / Derived | Invalid or missing values must not be silently corrected. | Numeric validity and approved boundary checks. | Numeric rule requires human approval |
-| MTR-5 | `Price` | `price` | `assessment.md` — Source A schema | Convert to an approved numeric representation for accepted records. | Explicit in principle / Derived | Invalid or missing values must not be silently corrected. | Numeric validity and approved boundary checks. | Numeric rule requires human approval |
-| MTR-6 | `Currency` | `currency` | `assessment.md` — Source A schema | Preserve the source currency initially; normalization requires an approved rule. | Explicit mapping / Proposed cleansing | Missing or malformed currency values require approved handling. | Currency validity and formatting checks. | Cleansing rule requires human approval |
+| Source Field | Target Field | Transformation | Null or Invalid Value Rule | Quality Rule |
+|---|---|---|---|---|
+| `Trade_ID` | `trade_id` | Preserve source value; apply approved whitespace normalization | Missing or whitespace-only value is quarantined | Completeness and source-local uniqueness |
+| `Book` | `book` | Preserve source meaning; no case conversion | Missing or whitespace-only value is quarantined | Completeness and consistency |
+| `Instrument` | `instrument` | Preserve source meaning; no case conversion | Missing or whitespace-only value is quarantined | Completeness and consistency |
+| `Quantity` | `quantity` | Convert to approved Decimal representation | Invalid or missing value remains traceable; no imputation | Numeric validity and approved boundaries |
+| `Price` | `price` | Convert to approved Decimal representation | Invalid or missing value remains traceable; no imputation | Numeric validity and approved boundaries |
+| `Currency` | `currency` | Trim whitespace and uppercase; validate against approved reference | Missing or invalid value receives approved disposition | Currency formatting and support validation |
 
 ## Source B Mapping
 
-| ID | Source Field | Target Field | Authoritative Source | Transformation / Rule | Origin Classification | Null or Invalid Value Rule | Quality Rule | Approval Status |
-|---|---|---|---|---|---|---|---|---|
-| MTR-7 | `Transaction_Ref` | `trade_id` | `assessment.md` — Source B schema | Preserve the source identifier as a string; no generated or replacement identifier. | Explicit | Missing or malformed values require approved handling. | Completeness and source-local uniqueness checks. | Proposed |
-| MTR-8 | `Portfolio` | `book` | `assessment.md` — Source B schema | Map directly to canonical `book`; no meaning-changing cleansing without approval. | Explicit | Missing values require approved handling. | Completeness and consistency checks. | Proposed |
-| MTR-9 | `Security` | `instrument` | `assessment.md` — Source B schema | Map directly to canonical `instrument`; no case or symbol normalization without approval. | Explicit | Missing values require approved handling. | Completeness and identifier preservation checks. | Proposed |
-| MTR-10 | `Units` | `quantity` | `assessment.md` — Source B schema | Convert to an approved numeric representation for accepted records. | Explicit in principle / Derived | Invalid or missing values must not be silently corrected. | Numeric validity and approved boundary checks. | Numeric rule requires human approval |
-| MTR-11 | `Trade_Price` | `price` | `assessment.md` — Source B schema | Convert to an approved numeric representation for accepted records. | Explicit in principle / Derived | Invalid or missing values must not be silently corrected. | Numeric validity and approved boundary checks. | Numeric rule requires human approval |
-| MTR-12 | `CCY` | `currency` | `assessment.md` — Source B schema | Preserve the source currency initially; normalization requires an approved rule. | Explicit mapping / Proposed cleansing | Missing or malformed currency values require approved handling. | Currency validity and formatting checks. | Cleansing rule requires human approval |
-
-## Derived Canonical Mappings
-
-| ID | Target Field | Rule | Origin Classification | Approval Status |
+| Source Field | Target Field | Transformation | Null or Invalid Value Rule | Quality Rule |
 |---|---|---|---|---|
-| MTR-13 | `source_system` | Set to Source A or Source B according to the source dataset supplying the record. | Explicit — canonical model | Proposed |
-| MTR-14 | `trade_value` | Set to quantity multiplied by price for accepted trades if this derived business rule is approved. | Derived from canonical model | Requires human approval |
+| `Transaction_Ref` | `trade_id` | Preserve source value; apply approved whitespace normalization | Missing or whitespace-only value is quarantined | Completeness and source-local uniqueness |
+| `Portfolio` | `book` | Preserve source meaning; no case conversion | Missing or whitespace-only value is quarantined | Completeness and consistency |
+| `Security` | `instrument` | Preserve source meaning; no case conversion | Missing or whitespace-only value is quarantined | Completeness and consistency |
+| `Units` | `quantity` | Convert to approved Decimal representation | Invalid or missing value remains traceable; no imputation | Numeric validity and approved boundaries |
+| `Trade_Price` | `price` | Convert to approved Decimal representation | Invalid or missing value remains traceable; no imputation | Numeric validity and approved boundaries |
+| `CCY` | `currency` | Trim whitespace and uppercase; validate against approved reference | Missing or invalid value receives approved disposition | Currency formatting and support validation |
+
+## Derived Mappings
+
+| Target Field | Derivation | Approval Status |
+|---|---|---|
+| `source_system` | Set from the source adapter | Approved design direction |
+| `trade_value` | Quantity multiplied by price after approved validation and precision rules | Requires human approval |
 
 ## Mapping Governance
 
