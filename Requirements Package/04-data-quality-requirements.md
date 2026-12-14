@@ -2,36 +2,42 @@
 
 ## Quality Dimensions
 
-The product must support completeness, validity, uniqueness, consistency, traceability and reconciliation checks for supported source datasets.
+The product must support completeness, validity, uniqueness, consistency, financial precision, traceability, reconciliation, publication integrity and source compatibility checks.
 
 ## Data Quality Requirements Register
 
 | ID | Dimension | Requirement | Origin Classification | Priority | Approval Status |
 |---|---|---|---|---|---|
-| DQR-1 | Completeness | Required canonical fields must be checked for null or empty values. | Product requirement | High | Proposed |
-| DQR-2 | Completeness | Missing values must not be inferred or imputed without an approved rule. | Human-directed control | High | Proposed |
-| DQR-3 | Traceability | Missing-value findings must identify the source record and affected field. | Product requirement | High | Proposed |
-| DQR-4 | Validity | Quantity must follow approved numeric and boundary rules. | Product requirement | High | Requires human approval |
-| DQR-5 | Validity | Price must follow approved numeric and boundary rules. | Product requirement | High | Requires human approval |
-| DQR-6 | Validity | Invalid numeric types must be flagged and retained traceably. | Product requirement | High | Proposed |
-| DQR-7 | Validity | Non-finite numeric values must not be processed as valid numbers. | Product requirement | Medium | Proposed |
-| DQR-8 | Currency | Currency formatting and supported values require approved rules. | Product requirement | Medium | Requires human approval |
-| DQR-9 | Consistency | Canonical records must remain consistent with approved mappings. | Product requirement | High | Proposed |
-| DQR-10 | Financial Consistency | Trade value must follow the approved quantity-times-price rule. | Derived product requirement | High | Requires human approval |
-| DQR-11 | Identifier Integrity | Source identifiers must not be reformatted into different meanings without approval. | Human-directed control | High | Proposed |
-| DQR-12 | Correction | Corrections may use only approved deterministic rules. | Governance requirement | High | Requires human approval |
-| DQR-13 | Traceability | Corrections must preserve original values and correction findings. | Governance requirement | High | Requires human approval |
-| DQR-14 | Disposition | Every invalid or incomplete record must receive an approved final disposition. | Product requirement | High | Requires human approval |
-| DQR-15 | Uniqueness | Exact duplicates and conflicting source-local records must be distinguished. | Product requirement | High | Proposed |
-| DQR-16 | Uniqueness | Exact duplicates within a source may be excluded with traceability. | Approved human decision | High | Approved |
-| DQR-17 | Uniqueness | Conflicting records sharing an identifier must be quarantined without arbitrary selection. | Approved human decision | High | Approved |
-| DQR-18 | Uniqueness | Identical identifiers across sources remain separate source records. | Approved human decision | High | Approved |
-| DQR-19 | Composite Identity | `(source_system, trade_id)` is the proposed canonical uniqueness key. | Human-approved design direction | Medium | Proposed |
-| DQR-20 | Traceability | Rejected or excluded records must remain identifiable through findings or exception records. | Product requirement | High | Proposed |
-| DQR-21 | Traceability | Findings must identify source, row, rule, field and reason where available. | Product requirement | High | Proposed |
-| DQR-22 | Traceability | Findings must remain separate from final dispositions. | Product requirement | High | Proposed |
-| DQR-23 | Traceability | Corrected records must remain linked to original values and corrections. | Product requirement | High | Proposed |
-| DQR-24 | Reconciliation | Every input record must have exactly one final disposition or explicit processing error. | Product requirement | High | Proposed |
-| DQR-25 | Reconciliation | Final disposition counts must reconcile to total input records. | Product requirement | High | Proposed |
-| DQR-26 | Reconciliation | Finding counts may overlap and must not replace disposition reconciliation. | Product requirement | Medium | Proposed |
-| DQR-27 | Reconciliation | Processing must not create unexplained record loss or duplication. | Product requirement | High | Proposed |
+| DQR-1 | Completeness | Required canonical fields must be checked for missing or empty values. | Product requirement | High | Approved prototype |
+| DQR-2 | Completeness | Missing mandatory source attributes must not be inferred, invented or imputed. Records with missing mandatory attributes must be quarantined and remain traceable. Approved derivation of `source_system` and `trade_value` is distinct from imputation. | Approved completeness and financial policy | High | Approved prototype |
+| DQR-3 | Traceability | Missing-value findings must identify source, source-record position, affected field and original value. | Product requirement | High | Approved prototype |
+| DQR-4 | Validity | Units must follow the approved numeric and boundary rules. | Approved financial policy | High | Approved prototype |
+| DQR-5 | Validity | Price must follow the approved numeric and boundary rules. | Approved financial policy | High | Approved prototype |
+| DQR-6 | Validity | Invalid numeric units or price values must be flagged and retained traceably. | Approved financial policy | High | Approved prototype |
+| DQR-7 | Validity | NaN and infinite units or price values must not enter canonical publication. | Approved financial policy | High | Approved prototype |
+| DQR-8 | Currency | Currency formatting and supported values must follow the documented approved prototype reference. | Approved currency policy | High | Approved prototype |
+| DQR-9 | Consistency | Canonical records must remain consistent with approved mappings and source meanings. | Product requirement | High | Approved prototype |
+| DQR-10 | Financial Consistency | Trade value must equal units multiplied by price under the approved validity and precision rules. | Approved financial policy | High | Approved prototype |
+| DQR-11 | Identifier Integrity | Source identifiers must preserve capitalization and meaning unless an approved rule changes them. | Approved standardization policy | High | Approved prototype |
+| DQR-12 | Correction | Corrections may use only approved deterministic rules. | Governance requirement | High | Approved prototype |
+| DQR-13 | Traceability | Corrections must preserve original values and correction findings. | Governance requirement | High | Approved prototype |
+| DQR-14 | Disposition | Missing, invalid, conflicting or unsupported records must be quarantined. An otherwise valid redundant copy may be excluded only outside an unresolved source-local identifier conflict. | Approved disposition policy | High | Approved prototype |
+| DQR-15 | Uniqueness | Exact duplicates and conflicting source-local records must be distinguished. | Approved identity policy | High | Approved prototype |
+| DQR-16 | Uniqueness | For valid equivalent records with no unresolved source-local identifier conflict, retain one valid representative and traceably exclude redundant copies. Invalid values must not become equivalent merely because failed conversions produce the same missing or invalid representation. | Approved duplicate policy | High | Approved prototype |
+| DQR-17 | Uniqueness | If a source-local identifier group contains conflicting records, every member of the unresolved conflict group must be quarantined, including otherwise equivalent duplicate copies. No arbitrary selection or averaging is permitted. | Approved conflict policy | High | Approved prototype |
+| DQR-18 | Uniqueness | Identical identifiers across sources must remain separate source records unless an authoritative economic matching rule is approved. | Approved identity policy | High | Approved prototype |
+| DQR-19 | Composite Identity | `(source_system, trade_id)` is the source-level canonical uniqueness key and not global economic uniqueness. | Approved identity policy | High | Approved prototype |
+| DQR-20 | Traceability | Rejected, quarantined or excluded records must remain identifiable through findings or exception records. | Product requirement | High | Approved prototype |
+| DQR-21 | Traceability | Findings must identify source, source-record position, rule, field and reason where available. | Product requirement | High | Approved prototype |
+| DQR-22 | Traceability | Findings must remain separate from final dispositions. | Product requirement | High | Approved prototype |
+| DQR-23 | Traceability | Approved corrections must remain linked to original values and correction findings. | Product requirement | High | Approved prototype |
+| DQR-24 | Reconciliation | Every input record must have exactly one final disposition in a successfully completed run. | Approved reconciliation policy | High | Approved prototype |
+| DQR-25 | Reconciliation | For a successful run, published plus quarantined plus excluded records must equal total input records. | Approved reconciliation policy | High | Approved prototype |
+| DQR-26 | Reconciliation | Finding counts may overlap and must not replace source-record disposition reconciliation. | Product requirement | High | Approved prototype |
+| DQR-27 | Reconciliation | Processing must not create unexplained record loss or duplication. | Product requirement | High | Approved prototype |
+| DQR-28 | Semantic Compatibility | A future source mapping must demonstrate semantic compatibility rather than rely on field-name similarity alone. | Approved new-source policy | High | Approved prototype |
+| DQR-29 | Structural Compatibility | Missing required columns or renamed required columns must block or trigger investigation for the affected source rather than silently produce canonical records. | Approved structural-change policy | High | Approved prototype |
+| DQR-30 | Identifier Completeness | Missing trade identifiers must be quarantined and must not be invented or imputed. | Approved financial and traceability policy | High | Approved prototype |
+| DQR-31 | Financial Precision | Duplicate equivalence and trade-value calculation must occur only after precision-preserving ingestion and transformation. | Approved financial policy | High | Approved prototype |
+| DQR-32 | Currency Integrity | Missing or unsupported currencies must be quarantined and must not be inferred or replaced. | Approved currency policy | High | Approved prototype |
+| DQR-33 | Snapshot Integrity | Reconciliation must verify source-row accountability, canonical accuracy, financial calculations and consumption integrity before snapshot publication. | Approved snapshot policy | High | Approved prototype |
