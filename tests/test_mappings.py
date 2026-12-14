@@ -9,6 +9,8 @@ def test_canonical_schema_contract():
     schema = load_schema("config/canonical_schema.json")
 
     assert schema["uniqueness_key"] == ["source_system", "trade_id"]
+    assert "units" in schema["fields"]
+    assert "quantity" not in schema["fields"]
     assert set(schema["output_columns"]) == set(schema["fields"])
 
 
@@ -18,11 +20,11 @@ def test_mapping_validation_accepts_complete_approved_config(tmp_path):
         "mappings": {
             "SOURCE_A": {
                 "Trade_ID": "trade_id", "Book": "book", "Instrument": "instrument",
-                "Quantity": "quantity", "Price": "price", "Currency": "currency",
+                "Quantity": "units", "Price": "price", "Currency": "currency",
             },
             "SOURCE_B": {
                 "Transaction_Ref": "trade_id", "Portfolio": "book", "Security": "instrument",
-                "Units": "quantity", "Trade_Price": "price", "CCY": "currency",
+                "Units": "units", "Trade_Price": "price", "CCY": "currency",
             },
         },
     }

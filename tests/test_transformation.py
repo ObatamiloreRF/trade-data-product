@@ -43,7 +43,7 @@ def test_source_a_transform_calculates_proposed_trade_value():
     transformed = transform_source_record(record)
 
     assert transformed["trade_id"] == "T001"
-    assert transformed["quantity"] == Decimal("100")
+    assert transformed["units"] == Decimal("100")
     assert transformed["price"] == Decimal("185.50")
     assert transformed["currency"] == "USD"
     assert transformed["trade_value"] == Decimal("18550.00")

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any
+
+from .json_utils import load_json_strict
 
 
 CANONICAL_FIELDS = (
@@ -12,7 +13,7 @@ CANONICAL_FIELDS = (
     "source_system",
     "book",
     "instrument",
-    "quantity",
+    "units",
     "price",
     "currency",
     "trade_value",
@@ -25,9 +26,11 @@ SOURCE_FIELDS = {
 
 
 def load_schema(path: str | Path) -> dict[str, Any]:
-    with Path(path).open("r", encoding="utf-8") as handle:
-        data = json.load(handle)
+    with Path(path).open("rb") as handle:
+        raw = handle.read()
+    from .json_utils import load_json_strict_bytes
 
+    data = load_json_strict_bytes(raw)
     fields = data.get("fields")
     if not isinstance(fields, dict):
         raise ValueError("Canonical schema must contain a fields object")
@@ -76,9 +79,7 @@ def validate_mapping_config(config: dict[str, Any]) -> list[str]:
 
 
 def load_approved_mapping(path: str | Path) -> dict[str, Any]:
-    with Path(path).open("r", encoding="utf-8") as handle:
-        config = json.load(handle)
-
+    config = load_json_strict(path)
     findings = validate_mapping_config(config)
     if findings:
         raise ValueError("Invalid mapping configuration: " + "; ".join(findings))

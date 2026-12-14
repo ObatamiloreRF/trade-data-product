@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Iterable, Mapping
+from typing import Mapping
 
 
 def make_finding(source_system: str, source_row: object, trade_id: str, rule_id: str,
@@ -23,7 +23,6 @@ def make_finding(source_system: str, source_row: object, trade_id: str, rule_id:
 
 
 def evaluate_record(record: Mapping[str, object]) -> tuple[list[dict[str, object]], str]:
-    """Evaluate approved structural rules and return findings plus provisional disposition."""
     findings: list[dict[str, object]] = []
     source_system = str(record["source_system"])
     source_row = record.get("__source_row")
@@ -37,7 +36,7 @@ def evaluate_record(record: Mapping[str, object]) -> tuple[list[dict[str, object
             ))
 
     numeric_errors = record.get("__numeric_errors") or {}
-    for field in ("quantity", "price"):
+    for field in ("units", "price"):
         error = numeric_errors.get(field)
         if error:
             findings.append(make_finding(
@@ -56,7 +55,6 @@ def evaluate_record(record: Mapping[str, object]) -> tuple[list[dict[str, object
 
 
 def evaluate_duplicates(records: list[dict[str, object]]) -> dict[tuple[str, str], dict[str, object]]:
-    """Apply exact, conflicting and cross-source composite-key duplicate rules."""
     groups: dict[tuple[str, str], list[dict[str, object]]] = {}
     for record in records:
         trade_id = str(record.get("trade_id") or "")
@@ -71,7 +69,7 @@ def evaluate_duplicates(records: list[dict[str, object]]) -> dict[tuple[str, str
             continue
 
         canonical_payloads = [
-            tuple(record.get(field) for field in ("trade_id", "book", "instrument", "quantity", "price", "currency"))
+            tuple(record.get(field) for field in ("trade_id", "book", "instrument", "units", "price", "currency"))
             for record in group
         ]
         if len(set(canonical_payloads)) == 1:

@@ -12,11 +12,11 @@ def proposed_config(status="proposed"):
         "mappings": {
             "SOURCE_A": {
                 "Trade_ID": "trade_id", "Book": "book", "Instrument": "instrument",
-                "Quantity": "quantity", "Price": "price", "Currency": "currency",
+                "Quantity": "units", "Price": "price", "Currency": "currency",
             },
             "SOURCE_B": {
                 "Transaction_Ref": "trade_id", "Portfolio": "book", "Security": "instrument",
-                "Units": "quantity", "Trade_Price": "price", "CCY": "currency",
+                "Units": "units", "Trade_Price": "price", "CCY": "currency",
             },
         },
     }

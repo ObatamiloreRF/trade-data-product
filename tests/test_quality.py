@@ -20,12 +20,12 @@ def test_missing_identifier_is_quarantined():
     assert any(finding["field_name"] == "trade_id" for finding in findings)
 
 
-def test_missing_quantity_is_quarantined():
+def test_missing_units_is_quarantined():
     record = source_record(quantity="   ")
     findings, disposition = evaluate_record(record)
 
     assert disposition == "Quarantined"
-    assert any(finding["field_name"] == "quantity" for finding in findings)
+    assert any(finding["field_name"] == "units" for finding in findings)
 
 
 def test_exact_duplicate_is_detected():

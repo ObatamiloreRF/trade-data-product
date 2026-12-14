@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from decimal import Decimal, InvalidOperation
-from typing import Iterable, Mapping
+from typing import Mapping
 
 
 SOURCE_MAPPINGS = {
@@ -12,7 +11,7 @@ SOURCE_MAPPINGS = {
         "trade_id": "Trade_ID",
         "book": "Book",
         "instrument": "Instrument",
-        "quantity": "Quantity",
+        "units": "Quantity",
         "price": "Price",
         "currency": "Currency",
     },
@@ -20,7 +19,7 @@ SOURCE_MAPPINGS = {
         "trade_id": "Transaction_Ref",
         "book": "Portfolio",
         "instrument": "Security",
-        "quantity": "Units",
+        "units": "Units",
         "price": "Trade_Price",
         "currency": "CCY",
     },
@@ -60,25 +59,25 @@ def transform_source_record(record: Mapping[str, object]) -> dict[str, object]:
         "trade_id": str(record[mapping["trade_id"]]).strip() if not _missing(record[mapping["trade_id"]]) else "",
         "book": str(record[mapping["book"]]).strip() if not _missing(record[mapping["book"]]) else "",
         "instrument": str(record[mapping["instrument"]]).strip() if not _missing(record[mapping["instrument"]]) else "",
-        "quantity": None,
+        "units": None,
         "price": None,
         "currency": normalize_currency(record[mapping["currency"]]),
         "trade_value": None,
         "__source_row": record.get("__source_row"),
     }
 
-    original_quantity = record[mapping["quantity"]]
+    original_units = record[mapping["units"]]
     original_price = record[mapping["price"]]
-    quantity, quantity_error = parse_decimal(original_quantity)
+    units, units_error = parse_decimal(original_units)
     price, price_error = parse_decimal(original_price)
-    transformed["quantity"] = quantity
+    transformed["units"] = units
     transformed["price"] = price
 
-    if quantity is not None and price is not None:
-        transformed["trade_value"] = quantity * price
+    if units is not None and price is not None:
+        transformed["trade_value"] = units * price
 
     transformed["__numeric_errors"] = {
-        "quantity": quantity_error,
+        "units": units_error,
         "price": price_error,
     }
     return transformed

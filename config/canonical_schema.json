@@ -4,15 +4,15 @@
   "uniqueness_key": ["source_system", "trade_id"],
   "fields": {
     "trade_id": {"type": "string", "required": true},
-    "source_system": {"type": "enum", "required": true, "values": ["SOURCE_A", "SOURCE_B"]},
+    "source_system": {"type": "enum", "required": true},
     "book": {"type": "string", "required": true},
     "instrument": {"type": "string", "required": true},
-    "quantity": {"type": "decimal", "required": true},
+    "units": {"type": "decimal", "required": true},
     "price": {"type": "decimal", "required": true},
     "currency": {"type": "string", "required": true, "length": 3},
-    "trade_value": {"type": "decimal", "required": true, "derivation": "quantity * price"}
+    "trade_value": {"type": "decimal", "required": true, "derivation": "units * price"}
   },
-  "output_columns": ["trade_id", "source_system", "book", "instrument", "quantity", "price", "currency", "trade_value"],
+  "output_columns": ["trade_id", "source_system", "book", "instrument", "units", "price", "currency", "trade_value"],
   "quality_metadata_separate": true,
   "dispositions": ["Published", "Quarantined", "Excluded"]
 }

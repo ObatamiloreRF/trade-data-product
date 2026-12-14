@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .json_utils import load_json_strict
 from .mappings import validate_mapping_config
 
 
@@ -44,8 +45,7 @@ def save_proposal(path: str | Path, proposal: dict[str, Any]) -> None:
 
 
 def load_proposal(path: str | Path) -> dict[str, Any]:
-    with Path(path).open("r", encoding="utf-8") as handle:
-        proposal = json.load(handle)
+    proposal = load_json_strict(path)
 
     findings = validate_mapping_proposal(proposal)
     if findings:
