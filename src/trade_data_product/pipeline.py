@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from .adapters import read_source_csv
@@ -58,13 +59,21 @@ def _duplicate_finding(candidate: dict[str, object], representative: dict[str, o
 def _process_source_specs(source_specs: list[tuple[str, str | Path, str | Path, str | Path]]) -> dict[str, object]:
     source_records: list[dict[str, object]] = []
     verified_configs: dict[str, dict[str, object]] = {}
+    sources: dict[str, dict[str, object]] = {}
 
     for source_identity, source_path, config_path, evidence_path in source_specs:
         verified = verify_approved_configuration(config_path, evidence_path, source_identity)
         source_config = verified["verified_config"]
         required_columns = source_config["structure"]["required_columns"]
-        profile_source_csv(source_path, required_columns)
+        profile = profile_source_csv(source_path, required_columns)
         verified_configs[source_identity] = source_config
+        sources[source_identity] = {
+            "input_file": str(source_path),
+            "input_sha256": hashlib.sha256(Path(source_path).read_bytes()).hexdigest(),
+            "record_count": profile["record_count"],
+            "configuration_id": verified["configuration_id"],
+            "configuration_fingerprint": verified["configuration_fingerprint"],
+        }
         source_records.extend(read_source_csv(source_path, source_identity, required_columns))
 
     candidates = [transform_source_record(record, verified_configs[str(record["source_system"])]) for record in source_records]
@@ -119,13 +128,13 @@ def _process_source_specs(source_specs: list[tuple[str, str | Path, str | Path, 
         "findings": findings,
         "input_count": len(candidates),
         "verified_configs": verified_configs,
+        "sources": sources,
     }
 
 
-def process_registry_sources(registry_path: str | Path = "config/registry.json") -> dict[str, object]:
-    registry_path = Path(registry_path)
-    registry = load_registry(registry_path)
-    base_dir = registry_path.parent.parent
+def process_registry(registry: dict[str, object], base_dir: str | Path) -> dict[str, object]:
+    """Process every required approved registry source relative to the workspace base directory."""
+    base_dir = Path(base_dir)
     specs: list[tuple[str, str | Path, str | Path, str | Path]] = []
 
     for source_identity, entry in registry["sources"].items():
@@ -138,7 +147,14 @@ def process_registry_sources(registry_path: str | Path = "config/registry.json")
             base_dir / str(entry["approval_evidence_file"]),
         ))
 
+    if not specs:
+        raise ValueError("Registry contains no required approved sources")
     return _process_source_specs(specs)
+
+
+def process_registry_sources(registry_path: str | Path = "config/registry.json") -> dict[str, object]:
+    registry_path = Path(registry_path)
+    return process_registry(load_registry(registry_path), registry_path.parent.parent)
 
 
 def process_sources(source_a: str, source_b: str) -> dict[str, object]:

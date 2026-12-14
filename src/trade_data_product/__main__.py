@@ -1,10 +1,9 @@
 """Command-line entry point."""
 
-from .main import run_product
+import sys
+
+from .cli import main
 
 
 if __name__ == "__main__":
-    run_product(
-        "fixtures/baseline/source_a.csv",
-        "fixtures/baseline/source_b.csv",
-    )
+    sys.exit(main())
