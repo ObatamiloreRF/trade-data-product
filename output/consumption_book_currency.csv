@@ -1,0 +1,5 @@
+book,currency,trade_count,signed_traded_value,gross_traded_value
+EQ_CA,CAD,6,63950.00,63950.00
+EQ_EU,EUR,3,51097.50,51097.50
+EQ_UK,GBP,7,10241.50,10241.50
+EQ_US,USD,16,365904.75,365904.75

@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "reviewer": "Tami",
+      "configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+      "decided_utc": "2026-12-14T06:28:58+00:00",
+      "clarifications": [
+        "Executed_Units is signed quantity; positive, negative, and fractional nonzero values are valid; zero is quarantined.",
+        "Deal_Reference is source-local; apply the approved duplicate rules; quarantine missing identifiers without imputation; identifiers across sources remain independent.",
+        "Execution_Rate is per-unit price in Settlement_Currency; apply existing financial rules.",
+        "Venue is not canonical or in consumption; preserve it in original source evidence and lineage.",
+        "EU is unsupported; quarantine affected records without correction."
+      ],
+      "decision": "approved",
+      "outcome": "registered",
+      "registry_entry": "SOURCE_C"
+    }
+  ]
+}

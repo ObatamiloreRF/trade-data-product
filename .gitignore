@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code workspace state
+.vscode/
+
+# Operating-system files
+.DS_Store
+
+# Local Workflow A / B workspaces
+data/workspaces/
+
+# Local output artifacts
+output/*.tmp

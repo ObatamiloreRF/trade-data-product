@@ -1,0 +1,605 @@
+{
+  "active_snapshot_id": "snap-20261214T063005738866Z-17325135",
+  "checks": {
+    "ab_baseline_reconciliation_counts": {
+      "detail": {
+        "excluded_count": 1,
+        "input_count": 40,
+        "published_count": 32,
+        "quarantined_count": 7,
+        "unaccounted_count": 0
+      },
+      "status": "passed"
+    },
+    "ab_canonical_regression": {
+      "detail": {
+        "baseline_rows": 32,
+        "final_ab_rows": 32
+      },
+      "status": "passed"
+    },
+    "ab_lineage_regression": {
+      "detail": {
+        "baseline_rows": 40,
+        "final_ab_rows": 40
+      },
+      "status": "passed"
+    },
+    "active_snapshot_and_run_status": {
+      "detail": {
+        "publication_status": "active",
+        "run_status": "success",
+        "snapshot_id": "snap-20261214T063005738866Z-17325135"
+      },
+      "status": "passed"
+    },
+    "active_snapshot_read_only": {
+      "detail": {
+        "read_only": true
+      },
+      "status": "passed"
+    },
+    "both_reconciliation_stages": {
+      "detail": {
+        "checks": 15,
+        "stage1": "passed",
+        "stage2": "passed"
+      },
+      "status": "passed"
+    },
+    "complete_original_lineage_and_dispositions": {
+      "detail": {
+        "lineage_rows": 60,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "corrected_ab_baseline_canonical_exact": {
+      "detail": {
+        "actual_count": 32,
+        "expected_count": 32,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "corrected_ab_baseline_consumption_exact": {
+      "detail": {
+        "actual_groups": 4,
+        "expected_groups": 4,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "corrected_ab_baseline_manifest_hashes": {
+      "detail": {
+        "file_count": 8,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "currency_safe_consumption": {
+      "detail": {
+        "currencies": [
+          "CAD",
+          "EUR",
+          "GBP",
+          "USD"
+        ]
+      },
+      "status": "passed"
+    },
+    "excluded_identity_set": {
+      "detail": {
+        "actual_count": 2,
+        "expected": [
+          [
+            "SOURCE_A",
+            19,
+            "T003"
+          ],
+          [
+            "SOURCE_C",
+            8,
+            "C007"
+          ]
+        ]
+      },
+      "status": "passed"
+    },
+    "final_abc_canonical_exact": {
+      "detail": {
+        "actual_count": 41,
+        "expected_count": 41,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "final_abc_consumption_exact": {
+      "detail": {
+        "actual_groups": 4,
+        "expected_groups": 4,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "final_abc_manifest_hashes": {
+      "detail": {
+        "file_count": 8,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "high_precision_source_c_prices": {
+      "detail": {
+        "verified_prices": [
+          "1.00000000000000001",
+          "1.00000000000000002"
+        ]
+      },
+      "status": "passed"
+    },
+    "independent_expected_record_totals": {
+      "detail": {
+        "by_source": {
+          "SOURCE_A": {
+            "Excluded": 1,
+            "Published": 17,
+            "Quarantined": 2
+          },
+          "SOURCE_B": {
+            "Published": 15,
+            "Quarantined": 5
+          },
+          "SOURCE_C": {
+            "Excluded": 1,
+            "Published": 9,
+            "Quarantined": 10
+          }
+        },
+        "excluded": 2,
+        "input": 60,
+        "published": 41,
+        "quarantined": 17
+      },
+      "status": "passed"
+    },
+    "no_source_c_specific_production_code": {
+      "detail": {
+        "matches": []
+      },
+      "status": "passed"
+    },
+    "official_output_ab_canonical_exact": {
+      "detail": {
+        "actual_count": 32,
+        "expected_count": 32,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "official_output_ab_consumption_exact": {
+      "detail": {
+        "actual_groups": 4,
+        "expected_groups": 4,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "official_output_hashes_and_counts": {
+      "detail": {
+        "hash_mismatches": [],
+        "snapshot_id": "snap-20261214T064550012961Z-47a09fa2"
+      },
+      "status": "passed"
+    },
+    "official_output_lineage_ab_exact": {
+      "detail": {
+        "mismatches": [],
+        "rows": 40
+      },
+      "status": "passed"
+    },
+    "official_registry_ab_only": {
+      "detail": {
+        "sources": [
+          "SOURCE_A",
+          "SOURCE_B"
+        ]
+      },
+      "status": "passed"
+    },
+    "official_root_output_ab_only": {
+      "detail": {
+        "rows": 32,
+        "sources": [
+          "SOURCE_A",
+          "SOURCE_B"
+        ]
+      },
+      "status": "passed"
+    },
+    "qe_d001_failed_activation_protection": {
+      "detail": {
+        "failed_stage": "activation",
+        "preserved_snapshot": "snap-20261214T060945119546Z-6969c55e"
+      },
+      "status": "passed"
+    },
+    "qe_d001_fixed_summary_semantics": {
+      "detail": {
+        "active_status_in_post_commit_run": "active",
+        "status_in_snapshot_summary": null,
+        "summary_scope": "candidate_validation_before_activation"
+      },
+      "status": "passed"
+    },
+    "qe_d001_pre_fix_defect_evidence": {
+      "detail": {
+        "activation_stage": "passed",
+        "pre_fix_run_status": "success",
+        "pre_fix_summary_publication_status": "validated_for_activation"
+      },
+      "status": "passed"
+    },
+    "quality_rule_counts": {
+      "detail": {
+        "actual": {
+          "DQ-BOUNDARY": 2,
+          "DQ-COMPLETE": 2,
+          "DQ-CONFLICT": 6,
+          "DQ-CURRENCY": 2,
+          "DQ-DUPLICATE": 2,
+          "DQ-NUMERIC": 6
+        },
+        "expected": {
+          "DQ-BOUNDARY": 2,
+          "DQ-COMPLETE": 2,
+          "DQ-CONFLICT": 6,
+          "DQ-CURRENCY": 2,
+          "DQ-DUPLICATE": 2,
+          "DQ-NUMERIC": 6
+        }
+      },
+      "status": "passed"
+    },
+    "quarantined_identity_set": {
+      "detail": {
+        "actual_count": 17,
+        "expected": [
+          [
+            "SOURCE_A",
+            11,
+            "T011"
+          ],
+          [
+            "SOURCE_A",
+            14,
+            "T014"
+          ],
+          [
+            "SOURCE_B",
+            11,
+            "TX110"
+          ],
+          [
+            "SOURCE_B",
+            13,
+            "TX112"
+          ],
+          [
+            "SOURCE_B",
+            14,
+            "TX113"
+          ],
+          [
+            "SOURCE_B",
+            19,
+            "TX113"
+          ],
+          [
+            "SOURCE_B",
+            20,
+            ""
+          ],
+          [
+            "SOURCE_C",
+            9,
+            "C008"
+          ],
+          [
+            "SOURCE_C",
+            10,
+            "C008"
+          ],
+          [
+            "SOURCE_C",
+            11,
+            "C009"
+          ],
+          [
+            "SOURCE_C",
+            12,
+            "C010"
+          ],
+          [
+            "SOURCE_C",
+            13,
+            "C011"
+          ],
+          [
+            "SOURCE_C",
+            14,
+            "C012"
+          ],
+          [
+            "SOURCE_C",
+            15,
+            "C013"
+          ],
+          [
+            "SOURCE_C",
+            16,
+            ""
+          ],
+          [
+            "SOURCE_C",
+            18,
+            "C014"
+          ],
+          [
+            "SOURCE_C",
+            19,
+            "C014"
+          ]
+        ]
+      },
+      "status": "passed"
+    },
+    "signed_and_fractional_source_c_units": {
+      "detail": {
+        "fractional_published_units": 3,
+        "negative_published_units": 1
+      },
+      "status": "passed"
+    },
+    "source_c_confirmed_currency_and_duplicate_dispositions": {
+      "detail": {
+        "EU_currency_row_ordinal_13": "Quarantined",
+        "invalid_C014_group_ordinals_18_19": [
+          "Quarantined",
+          "Quarantined"
+        ],
+        "normalized_equivalent_C007_row_ordinal_8": "Excluded"
+      },
+      "status": "passed"
+    },
+    "source_c_data_and_evidence_binding": {
+      "detail": {
+        "profile_validation_trial_and_run_hashes_match": true,
+        "source_sha256": "48a4b695e646ab5e71e4e6c0f8da59f15312c4764a7f7f3000ef5c1f0ffa3996"
+      },
+      "status": "passed"
+    },
+    "source_c_human_approval_and_registration": {
+      "detail": {
+        "approved_utc": "2026-12-14T06:28:58+00:00",
+        "configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+        "reviewer": "Tami"
+      },
+      "status": "passed"
+    },
+    "source_c_proposal_and_approval_evidence_binding": {
+      "detail": {
+        "approved_and_proposed_bytes_identical": true,
+        "clarification_count": 5,
+        "recommendation_sha256": "40eb1853eda1406e2df51a8a9a75b00150ea2d7d0a6f7e9402fd680a13c97534"
+      },
+      "status": "passed"
+    },
+    "source_c_trial_canonical_exact": {
+      "detail": {
+        "actual_count": 9,
+        "expected_count": 9,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "source_c_trial_consumption_exact": {
+      "detail": {
+        "actual_groups": 4,
+        "expected_groups": 4,
+        "mismatches": []
+      },
+      "status": "passed"
+    },
+    "source_c_validation_and_trial_passed": {
+      "detail": {
+        "trial": {
+          "excluded_count": 1,
+          "input_count": 20,
+          "published_count": 9,
+          "quarantined_count": 10,
+          "stage1": "passed",
+          "stage2": "passed",
+          "status": "passed",
+          "unaccounted_count": 0
+        },
+        "validation": "passed"
+      },
+      "status": "passed"
+    },
+    "venue_preserved_in_all_source_c_lineage": {
+      "detail": {
+        "source_c_lineage_rows": 20
+      },
+      "status": "passed"
+    }
+  },
+  "consumption": [
+    {
+      "book": "EQ_CA",
+      "currency": "CAD",
+      "gross_traded_value": "64792.100",
+      "signed_traded_value": "64792.100",
+      "trade_count": "7"
+    },
+    {
+      "book": "EQ_EU",
+      "currency": "EUR",
+      "gross_traded_value": "51683.8000",
+      "signed_traded_value": "51683.8000",
+      "trade_count": "4"
+    },
+    {
+      "book": "EQ_UK",
+      "currency": "GBP",
+      "gross_traded_value": "10401.50",
+      "signed_traded_value": "10401.50",
+      "trade_count": "8"
+    },
+    {
+      "book": "EQ_US",
+      "currency": "USD",
+      "gross_traded_value": "381121.25000000000000006",
+      "signed_traded_value": "371121.25000000000000006",
+      "trade_count": "22"
+    }
+  ],
+  "excluded_identities": [
+    {
+      "ordinal": 19,
+      "retained_ordinal": 3,
+      "source": "SOURCE_A",
+      "trade_id": "T003"
+    },
+    {
+      "ordinal": 8,
+      "retained_ordinal": 7,
+      "source": "SOURCE_C",
+      "trade_id": "C007"
+    }
+  ],
+  "failures": [],
+  "method": "Independent CSV/JSON/Decimal reconstruction using Python standard library only; no product processing imports.",
+  "official_registry_sources": [
+    "SOURCE_A",
+    "SOURCE_B"
+  ],
+  "official_root_output_sources": [
+    "SOURCE_A",
+    "SOURCE_B"
+  ],
+  "quarantined_identities": [
+    {
+      "ordinal": 11,
+      "source": "SOURCE_A",
+      "trade_id": "T011"
+    },
+    {
+      "ordinal": 14,
+      "source": "SOURCE_A",
+      "trade_id": "T014"
+    },
+    {
+      "ordinal": 11,
+      "source": "SOURCE_B",
+      "trade_id": "TX110"
+    },
+    {
+      "ordinal": 13,
+      "source": "SOURCE_B",
+      "trade_id": "TX112"
+    },
+    {
+      "ordinal": 14,
+      "source": "SOURCE_B",
+      "trade_id": "TX113"
+    },
+    {
+      "ordinal": 19,
+      "source": "SOURCE_B",
+      "trade_id": "TX113"
+    },
+    {
+      "ordinal": 20,
+      "source": "SOURCE_B",
+      "trade_id": ""
+    },
+    {
+      "ordinal": 9,
+      "source": "SOURCE_C",
+      "trade_id": "C008"
+    },
+    {
+      "ordinal": 10,
+      "source": "SOURCE_C",
+      "trade_id": "C008"
+    },
+    {
+      "ordinal": 11,
+      "source": "SOURCE_C",
+      "trade_id": "C009"
+    },
+    {
+      "ordinal": 12,
+      "source": "SOURCE_C",
+      "trade_id": "C010"
+    },
+    {
+      "ordinal": 13,
+      "source": "SOURCE_C",
+      "trade_id": "C011"
+    },
+    {
+      "ordinal": 14,
+      "source": "SOURCE_C",
+      "trade_id": "C012"
+    },
+    {
+      "ordinal": 15,
+      "source": "SOURCE_C",
+      "trade_id": "C013"
+    },
+    {
+      "ordinal": 16,
+      "source": "SOURCE_C",
+      "trade_id": ""
+    },
+    {
+      "ordinal": 18,
+      "source": "SOURCE_C",
+      "trade_id": "C014"
+    },
+    {
+      "ordinal": 19,
+      "source": "SOURCE_C",
+      "trade_id": "C014"
+    }
+  ],
+  "records_by_source_and_disposition": {
+    "SOURCE_A": {
+      "Excluded": 1,
+      "Published": 17,
+      "Quarantined": 2
+    },
+    "SOURCE_B": {
+      "Published": 15,
+      "Quarantined": 5
+    },
+    "SOURCE_C": {
+      "Excluded": 1,
+      "Published": 9,
+      "Quarantined": 10
+    }
+  },
+  "source_c_configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+  "source_c_input_sha256": "48a4b695e646ab5e71e4e6c0f8da59f15312c4764a7f7f3000ef5c1f0ffa3996",
+  "total_dispositions": {
+    "excluded": 2,
+    "input": 60,
+    "published": 41,
+    "quarantined": 17,
+    "unaccounted": 0
+  },
+  "verification_status": "passed"
+}

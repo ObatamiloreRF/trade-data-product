@@ -1,0 +1,44 @@
+{
+  "snapshot_id": "snap-20261214T063005738866Z-17325135",
+  "generated_utc": "2026-12-14T06:30:05+00:00",
+  "sources": {
+    "SOURCE_A": {
+      "input_file": "data/operational/source_a.csv",
+      "input_sha256": "a68c0060e6666aaf3f7aaf505459a76a0f6cd986c40eba18e78e38b98151ea9d",
+      "record_count": 20,
+      "configuration_id": "SOURCE_A_APPROVED_1",
+      "configuration_fingerprint": "acf19bf8ce74ee636df54102baf531c0d92dacc7c228241cfe30368570e10028"
+    },
+    "SOURCE_B": {
+      "input_file": "data/operational/source_b.csv",
+      "input_sha256": "bf53f32f1217e5b123fd46d401d61f25466efcc73c443aaa564af197365c6b4b",
+      "record_count": 20,
+      "configuration_id": "SOURCE_B_APPROVED_1",
+      "configuration_fingerprint": "5c935c53c14a54563c5b67cce240023ace125446d086b3ad6bb34956affb6630"
+    },
+    "SOURCE_C": {
+      "input_file": "data/operational/SOURCE_C.csv",
+      "input_sha256": "48a4b695e646ab5e71e4e6c0f8da59f15312c4764a7f7f3000ef5c1f0ffa3996",
+      "record_count": 20,
+      "configuration_id": "SOURCE_C_PROPOSED_1",
+      "configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5"
+    }
+  },
+  "input_count": 60,
+  "published_count": 41,
+  "quarantined_count": 17,
+  "excluded_count": 2,
+  "unaccounted_count": 0,
+  "disposition_reconciliation_status": "passed",
+  "finding_count": 20,
+  "correction_count": 0,
+  "candidate_validation_status": "passed",
+  "pipeline_stage_status": {
+    "registry": "passed",
+    "processing": "passed",
+    "reconciliation_stage1": "passed",
+    "candidate_generation": "passed",
+    "reconciliation_stage2": "passed"
+  },
+  "summary_scope": "candidate_validation_before_activation"
+}

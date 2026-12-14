@@ -1,0 +1,21 @@
+{
+  "source_identity": "SOURCE_ID",
+  "configuration_id": "SOURCE_CONFIG_ID",
+  "configuration_version": "1",
+  "structure": {
+    "required_columns": ["SOURCE_IDENTIFIER_COLUMN"]
+  },
+  "mappings": {
+    "SOURCE_IDENTIFIER_COLUMN": {
+      "target": "trade_id",
+      "transformations": ["trim_outer_whitespace"]
+    }
+  },
+  "supported_validation_rules": {
+    "supported_currencies": ["USD", "CAD", "GBP", "EUR"]
+  },
+  "derived_fields": {
+    "source_system": "SOURCE_ID",
+    "trade_value": "units * price"
+  }
+}

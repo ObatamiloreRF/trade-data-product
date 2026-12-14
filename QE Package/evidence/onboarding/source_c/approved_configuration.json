@@ -1,0 +1,48 @@
+{
+  "source_identity": "SOURCE_C",
+  "configuration_id": "SOURCE_C_PROPOSED_1",
+  "configuration_version": "1",
+  "structure": {
+    "required_columns": [
+      "Deal_Reference",
+      "Trading_Desk",
+      "Asset_Code",
+      "Executed_Units",
+      "Execution_Rate",
+      "Settlement_Currency"
+    ]
+  },
+  "mappings": {
+    "Deal_Reference": {
+      "target": "trade_id",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Trading_Desk": {
+      "target": "book",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Asset_Code": {
+      "target": "instrument",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Executed_Units": {
+      "target": "units",
+      "transformations": ["parse_exact_decimal"]
+    },
+    "Execution_Rate": {
+      "target": "price",
+      "transformations": ["parse_exact_decimal"]
+    },
+    "Settlement_Currency": {
+      "target": "currency",
+      "transformations": ["trim_outer_whitespace", "uppercase_currency", "validate_supported_currency"]
+    }
+  },
+  "supported_validation_rules": {
+    "supported_currencies": ["USD", "CAD", "GBP", "EUR"]
+  },
+  "derived_fields": {
+    "source_system": "SOURCE_C",
+    "trade_value": "units * price"
+  }
+}

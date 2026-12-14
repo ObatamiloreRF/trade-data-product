@@ -1,0 +1,48 @@
+{
+  "source_identity": "SOURCE_B",
+  "configuration_id": "SOURCE_B_APPROVED_1",
+  "configuration_version": "1",
+  "structure": {
+    "required_columns": [
+      "Transaction_Ref",
+      "Portfolio",
+      "Security",
+      "Units",
+      "Trade_Price",
+      "CCY"
+    ]
+  },
+  "mappings": {
+    "Transaction_Ref": {
+      "target": "trade_id",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Portfolio": {
+      "target": "book",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Security": {
+      "target": "instrument",
+      "transformations": ["trim_outer_whitespace"]
+    },
+    "Units": {
+      "target": "units",
+      "transformations": ["parse_exact_decimal"]
+    },
+    "Trade_Price": {
+      "target": "price",
+      "transformations": ["parse_exact_decimal"]
+    },
+    "CCY": {
+      "target": "currency",
+      "transformations": ["trim_outer_whitespace", "uppercase_currency", "validate_supported_currency"]
+    }
+  },
+  "supported_validation_rules": {
+    "supported_currencies": ["USD", "CAD", "GBP", "EUR"]
+  },
+  "derived_fields": {
+    "source_system": "SOURCE_B",
+    "trade_value": "units * price"
+  }
+}
