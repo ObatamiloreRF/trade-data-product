@@ -86,6 +86,6 @@ Approved configuration files, approval evidence, fingerprints and reference data
 - The legacy `main.run_product` and `pipeline.process_sources` remain for the earlier A/B tests and are not used by Workflow A.
 - Activated snapshot directories are retained as evidence; no retention or deletion policy is defined or implemented.
 - The writer lock is a single-writer local convention, not a distributed or concurrent-writer guarantee; stale-lock recovery applies only to a dead process on the same host.
-- `execution_summary.json` inside a snapshot records `publication_status` as `validated_for_activation`; activation is evidenced by the active manifest and the run record.
+- `execution_summary.json` inside the immutable snapshot is scoped to candidate validation and deliberately contains no final publication status. The atomic active manifest and post-commit run evidence report `publication_status: active`; a failed activation is recorded as not activated, with the previous snapshot preserved where applicable.
 - Sources with `required: false` in the registry are not processed by Workflow A (existing behavior; no approved optional-source semantics exist).
 - Failure tests for Stage 1, Stage 2 and the manifest commit use injected failures; other failure modes use real broken inputs.

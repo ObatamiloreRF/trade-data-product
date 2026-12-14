@@ -12,5 +12,11 @@ htmlcov/
 # VS Code workspace state
 .vscode/
 
+# Operating-system files
+.DS_Store
+
+# Local Workflow A / B workspaces
+data/workspaces/
+
 # Local output artifacts
 output/*.tmp

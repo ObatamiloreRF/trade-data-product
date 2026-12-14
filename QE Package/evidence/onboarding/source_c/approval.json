@@ -1,0 +1,41 @@
+{
+  "approval_status": "approved",
+  "approval_context": "Human-approved Workflow B onboarding of SOURCE_C for proposal SOURCE_C_PROPOSAL_2026-12-14",
+  "source_identity": "SOURCE_C",
+  "configuration_id": "SOURCE_C_PROPOSED_1",
+  "configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+  "proposal_reference": {
+    "proposal_id": "SOURCE_C_PROPOSAL_2026-12-14",
+    "recommendation_file": "evidence/ai/SOURCE_C/recommendation.json",
+    "recommendation_sha256": "40eb1853eda1406e2df51a8a9a75b00150ea2d7d0a6f7e9402fd680a13c97534",
+    "proposed_configuration": "config/proposed/SOURCE_C.json"
+  },
+  "human_decision": {
+    "status": "approved",
+    "reviewed_by": "Tami",
+    "decided_utc": "2026-12-14T06:28:58+00:00",
+    "scope": "Source SOURCE_C, configuration SHA-256 69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+    "clarifications": [
+      "Executed_Units is signed quantity; positive, negative, and fractional nonzero values are valid; zero is quarantined.",
+      "Deal_Reference is source-local; apply the approved duplicate rules; quarantine missing identifiers without imputation; identifiers across sources remain independent.",
+      "Execution_Rate is per-unit price in Settlement_Currency; apply existing financial rules.",
+      "Venue is not canonical or in consumption; preserve it in original source evidence and lineage.",
+      "EU is unsupported; quarantine affected records without correction."
+    ],
+    "corrections": null,
+    "rejection": null
+  },
+  "deterministic_validation": {
+    "status": "passed",
+    "configuration_bytes_verified": true,
+    "validation_evidence": "evidence/trials/SOURCE_C/validation.json",
+    "trial_evidence": "evidence/trials/SOURCE_C/trial.json",
+    "trial_summary": {
+      "input_count": 20,
+      "published_count": 9,
+      "quarantined_count": 10,
+      "excluded_count": 1,
+      "unaccounted_count": 0
+    }
+  }
+}

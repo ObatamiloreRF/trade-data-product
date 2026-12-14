@@ -35,6 +35,15 @@ SUPPORTED_TRANSFORMATIONS = {
     "parse_exact_decimal",
 }
 
+EXPECTED_TRANSFORMATION_SEQUENCES = {
+    "trade_id": ["trim_outer_whitespace"],
+    "book": ["trim_outer_whitespace"],
+    "instrument": ["trim_outer_whitespace"],
+    "units": ["parse_exact_decimal"],
+    "price": ["parse_exact_decimal"],
+    "currency": ["trim_outer_whitespace", "uppercase_currency", "validate_supported_currency"],
+}
+
 
 class RegistryValidationError(ValueError):
     """Raised when a source registry or source configuration is invalid."""
@@ -91,14 +100,7 @@ def validate_source_config(config: dict[str, Any]) -> list[str]:
         if not isinstance(transformations, list):
             findings.append(f"Transformations for {source_field} must be a list")
         else:
-            expected_sequences = {
-                "trade_id": ["trim_outer_whitespace"],
-                "book": ["trim_outer_whitespace"],
-                "instrument": ["trim_outer_whitespace"],
-                "units": ["parse_exact_decimal"],
-                "price": ["parse_exact_decimal"],
-                "currency": ["trim_outer_whitespace", "uppercase_currency", "validate_supported_currency"],
-            }
+            expected_sequences = EXPECTED_TRANSFORMATION_SEQUENCES
             if isinstance(target, str) and target in expected_sequences:
                 if transformations != expected_sequences[target]:
                     findings.append(f"Invalid transformation sequence for {target}")

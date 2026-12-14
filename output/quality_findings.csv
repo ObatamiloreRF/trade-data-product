@@ -1,1 +1,9 @@
-source_system,source_row,source_trade_id,rule_id,field_name,reason_code,original_value,corrected_value,final_disposition
+finding_id,snapshot_id,source_system,source_file,source_ordinal,source_physical_start_line,source_physical_line,rule_id,field_name,reason_code,severity,original_value,normalized_value,corrected_value,group_association,investigation_status,final_disposition
+snap-20261214T064550012961Z-47a09fa2-F00001,snap-20261214T064550012961Z-47a09fa2,SOURCE_A,data/operational/source_a.csv,11,12,12,DQ-NUMERIC,price,missing,high,,,,,not_required,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00002,snap-20261214T064550012961Z-47a09fa2,SOURCE_A,data/operational/source_a.csv,14,15,15,DQ-NUMERIC,units,invalid_numeric,high,abc,,,,not_required,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00003,snap-20261214T064550012961Z-47a09fa2,SOURCE_B,data/operational/source_b.csv,11,12,12,DQ-NUMERIC,units,missing,high,,,,,not_required,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00004,snap-20261214T064550012961Z-47a09fa2,SOURCE_B,data/operational/source_b.csv,13,14,14,DQ-CURRENCY,currency,unsupported_currency,high,US,US,,,not_required,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00005,snap-20261214T064550012961Z-47a09fa2,SOURCE_B,data/operational/source_b.csv,20,21,21,DQ-COMPLETE,trade_id,missing,high,,,,,not_required,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00006,snap-20261214T064550012961Z-47a09fa2,SOURCE_A,data/operational/source_a.csv,19,20,20,DQ-DUPLICATE,trade_id,valid_equivalent_duplicate_excluded,medium,T003,,,SOURCE_A|T003,resolved,Excluded
+snap-20261214T064550012961Z-47a09fa2-F00007,snap-20261214T064550012961Z-47a09fa2,SOURCE_B,data/operational/source_b.csv,14,15,15,DQ-CONFLICT,trade_id,unresolved_source_local_identifier_conflict,high,TX113,,,SOURCE_B|TX113,unresolved,Quarantined
+snap-20261214T064550012961Z-47a09fa2-F00008,snap-20261214T064550012961Z-47a09fa2,SOURCE_B,data/operational/source_b.csv,19,20,20,DQ-CONFLICT,trade_id,unresolved_source_local_identifier_conflict,high,TX113,,,SOURCE_B|TX113,unresolved,Quarantined

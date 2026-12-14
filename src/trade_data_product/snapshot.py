@@ -143,13 +143,20 @@ def activate_snapshot(workspace: str | Path, snapshot_id: str) -> dict[str, obje
     activated.parent.mkdir(parents=True, exist_ok=True)
     os.replace(candidate, activated)
 
+    active_summary = dict(candidate_manifest["summary"])
+    active_summary["publication_status"] = "active"
+    active_summary["pipeline_stage_status"] = {
+        **active_summary.get("pipeline_stage_status", {}),
+        "snapshot_manifest": "passed",
+        "activation": "passed",
+    }
     active = {
         "manifest_version": "1",
         "snapshot_id": snapshot_id,
         "snapshot_directory": f"snapshots/activated/{snapshot_id}",
         "activated_utc": _utc_now(),
         "files": candidate_manifest["files"],
-        "summary": candidate_manifest["summary"],
+        "summary": active_summary,
     }
     temporary = snapshots / (ACTIVE_MANIFEST + ".tmp")
     try:

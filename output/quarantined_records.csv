@@ -1,1 +1,8 @@
-trade_id,source_system,book,instrument,quantity,price,currency,trade_value
+source_system,source_file,source_ordinal,source_physical_start_line,source_physical_line,trade_id,book,instrument,units,price,currency,trade_value,finding_rule_ids,reason_codes,retained_source_ordinal
+SOURCE_A,data/operational/source_a.csv,11,12,12,T011,EQ_US,AAPL,90,,USD,,DQ-NUMERIC,missing,
+SOURCE_A,data/operational/source_a.csv,14,15,15,T014,EQ_EU,SAP,,181.00,EUR,,DQ-NUMERIC,invalid_numeric,
+SOURCE_B,data/operational/source_b.csv,11,12,12,TX110,EQ_US,META,,505.00,USD,,DQ-NUMERIC,missing,
+SOURCE_B,data/operational/source_b.csv,13,14,14,TX112,EQ_US,TSLA,30,176.00,US,5280.00,DQ-CURRENCY,unsupported_currency,
+SOURCE_B,data/operational/source_b.csv,14,15,15,TX113,EQ_US,AMD,90,156.00,USD,14040.00,DQ-CONFLICT,unresolved_source_local_identifier_conflict,
+SOURCE_B,data/operational/source_b.csv,19,20,20,TX113,EQ_US,AMD,95,156.00,USD,14820.00,DQ-CONFLICT,unresolved_source_local_identifier_conflict,
+SOURCE_B,data/operational/source_b.csv,20,21,21,,EQ_US,AAPL,20,185.75,USD,3715.00,DQ-COMPLETE,missing,

@@ -1,0 +1,2 @@
+source_system,source_file,source_ordinal,source_physical_start_line,source_physical_line,trade_id,book,instrument,units,price,currency,trade_value,finding_rule_ids,reason_codes,retained_source_ordinal
+SOURCE_A,data/operational/source_a.csv,19,20,20,T003,EQ_US,NVDA,50,900.00,USD,45000.00,DQ-DUPLICATE,valid_equivalent_duplicate_excluded,3

@@ -145,6 +145,30 @@ def test_workflow_a_baseline_identities_values_and_dispositions(workspace):
             "quality_findings.csv", "lineage.csv", "reconciliation.json", "execution_summary.json"} <= set(read_active_manifest(workspace)["files"])
 
 
+def test_publication_status_is_finalized_only_by_active_manifest_commit(workspace):
+    report = run_workflow_a(workspace)
+
+    assert report["status"] == "success"
+    assert report["publication_status"] == "active"
+    assert report["stages"]["activation"] == "passed"
+    manifest = read_active_manifest(workspace)
+    assert manifest["summary"]["publication_status"] == "active"
+    assert manifest["summary"]["pipeline_stage_status"]["activation"] == "passed"
+    assert manifest["summary"]["pipeline_stage_status"]["snapshot_manifest"] == "passed"
+
+    directory = workspace / manifest["snapshot_directory"]
+    candidate_summary = json.loads((directory / "execution_summary.json").read_text(encoding="utf-8"))
+    assert candidate_summary["summary_scope"] == "candidate_validation_before_activation"
+    assert candidate_summary["candidate_validation_status"] == "passed"
+    assert "publication_status" not in candidate_summary
+    assert file_sha256(directory / "execution_summary.json") == manifest["files"]["execution_summary.json"]
+
+    run_evidence = json.loads((workspace / "evidence/runs" / f"{report['snapshot_id']}.json").read_text(encoding="utf-8"))
+    assert run_evidence["publication_status"] == "active"
+    assert run_evidence["summary"]["publication_status"] == "active"
+    assert run_evidence["stages"]["activation"] == "passed"
+
+
 def test_workflow_a_consumption_matches_independent_expectations(workspace):
     run_workflow_a(workspace)
     rows = read_csv(active_dir(workspace) / "consumption_book_currency.csv")
@@ -548,6 +572,11 @@ def test_reconciliation_and_publication_failures_do_not_activate(workspace, monk
     assert [r["failed_stage"] for r in (stage1_report, stage2_report, activation_report)] == [
         "reconciliation_stage1", "reconciliation_stage2", "activation"]
     assert all(r["status"] == "failed" for r in (stage1_report, stage2_report, activation_report))
+    assert activation_report["publication_status"] == "not_activated; previous snapshot preserved"
+    failed_evidence = json.loads((workspace / "evidence/runs" / f"{activation_report['snapshot_id']}.json").read_text(encoding="utf-8"))
+    assert failed_evidence["publication_status"] == "not_activated; previous snapshot preserved"
+    assert failed_evidence["stages"]["activation"] == "failed"
+    assert read_active_manifest(workspace)["summary"]["publication_status"] == "active"
     assert (workspace / "snapshots/active_manifest.json").read_bytes() == manifest_bytes
     assert tree_digest(workspace / "snapshots/activated") == previous_tree
 

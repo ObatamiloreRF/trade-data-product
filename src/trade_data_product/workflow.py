@@ -109,7 +109,7 @@ def run_workflow_a(workspace: str | Path) -> dict[str, object]:
                 "correction_count": 0,
                 "candidate_validation_status": stage2["status"],
                 "pipeline_stage_status": dict(stages),
-                "publication_status": "validated_for_activation",
+                "summary_scope": "candidate_validation_before_activation",
             }
             (candidate / "reconciliation.json").write_text(
                 json.dumps({"snapshot_id": snapshot_id, "stage1": stage1, "stage2": stage2}, indent=2) + "\n", encoding="utf-8")
@@ -124,7 +124,8 @@ def run_workflow_a(workspace: str | Path) -> dict[str, object]:
         report.update(
             status="success", failed_stage=None,
             active_snapshot_id=active["snapshot_id"], snapshot_directory=active["snapshot_directory"],
-            summary=summary,
+            publication_status=active["summary"]["publication_status"],
+            summary=active["summary"],
             consumption=_read_consumption(workspace / active["snapshot_directory"]),
         )
     except Exception as exc:  # pipeline boundary: any failure must be reported with its stage and leave the active snapshot untouched

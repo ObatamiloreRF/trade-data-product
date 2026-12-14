@@ -1,0 +1,2 @@
+source_system,source_file,source_ordinal,source_physical_start_line,source_physical_line,trade_id,book,instrument,units,price,currency,trade_value,finding_rule_ids,reason_codes,retained_source_ordinal
+SOURCE_C,data/onboarding/SOURCE_C.csv,8,9,9,C007,EQ_US,AMZN,10.0,185.000,USD,1850.0000,DQ-DUPLICATE,valid_equivalent_duplicate_excluded,7

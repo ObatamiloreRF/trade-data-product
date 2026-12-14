@@ -1,0 +1,10 @@
+{
+  "source_identity": "SOURCE_C",
+  "status": "passed",
+  "findings": [],
+  "configuration_file": "config/proposed/SOURCE_C.json",
+  "configuration_fingerprint": "69511c3ae3ed539682c2b76930280bba729b0820744860c92c9e18231f3610f5",
+  "input_sha256": "48a4b695e646ab5e71e4e6c0f8da59f15312c4764a7f7f3000ef5c1f0ffa3996",
+  "recommendation_sha256": "40eb1853eda1406e2df51a8a9a75b00150ea2d7d0a6f7e9402fd680a13c97534",
+  "validated_utc": "2026-12-14T06:26:26+00:00"
+}

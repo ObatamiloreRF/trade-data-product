@@ -1,0 +1,21 @@
+{
+  "registry_version": "1",
+  "sources": {
+    "SOURCE_A": {
+      "source_identity": "SOURCE_A",
+      "input_file": "reference/source_data/source_a.csv",
+      "required": true,
+      "configuration_file": "config/approved/source_a.json",
+      "approval_evidence_file": "evidence/approvals/a_b_baseline.json",
+      "operational_status": "approved"
+    },
+    "SOURCE_B": {
+      "source_identity": "SOURCE_B",
+      "input_file": "reference/source_data/source_b.csv",
+      "required": true,
+      "configuration_file": "config/approved/source_b.json",
+      "approval_evidence_file": "evidence/approvals/a_b_baseline.json",
+      "operational_status": "approved"
+    }
+  }
+}

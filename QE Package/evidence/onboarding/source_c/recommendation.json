@@ -1,0 +1,43 @@
+{
+  "proposal_id": "SOURCE_C_PROPOSAL_2026-12-14",
+  "source_identity": "SOURCE_C",
+  "generated_by": "GitHub Copilot (GPT-6 Luna)",
+  "authoring": "copilot_prompt",
+  "status": "proposed",
+  "proposed_configuration": "config/proposed/SOURCE_C.json",
+  "mapping_rationale": {
+    "Deal_Reference": "Human-confirmed as the source-local trade identifier; trim surrounding whitespace and map to trade_id. Missing identifiers are quarantined without imputation. Apply the existing approved duplicate rules: normalized equivalent valid records may be deduplicated, while conflicting or unresolved repeated identifiers, including groups with invalid members, are quarantined. Identifiers remain independent across sources.",
+    "Trading_Desk": "Values such as EQ_US and EQ_CA resemble the existing book/desk identifiers; trim surrounding whitespace and map provisionally to book.",
+    "Asset_Code": "Values such as NVDA, AAPL and RY resemble instrument/security codes; trim surrounding whitespace and map provisionally to instrument.",
+    "Executed_Units": "Human-confirmed as signed traded quantity. Map to units using exact decimal parsing without changing the sign; positive, negative, and fractional nonzero quantities are valid, while zero units are quarantined.",
+    "Execution_Rate": "Human-confirmed as the per-unit trade price denominated in Settlement_Currency. Map to price using exact decimal parsing and apply the existing approved financial calculation and validation rules.",
+    "Settlement_Currency": "Human-confirmed to use the existing supported-currency semantics. Trim whitespace, uppercase, and validate against USD, CAD, GBP, and EUR. EU is unsupported and its affected record is quarantined; do not convert it to EUR."
+  },
+  "cleansing_rules": [
+    "Apply only the canonical contract's required transformations: trim outer whitespace for identifiers/book/instrument, parse units and price as exact decimals, and trim/uppercase/validate currency.",
+    "Do not impute missing identifiers or numeric values, alter numeric values, or infer an EU-to-EUR alias. Preserve the existing approved source-local duplicate rules and keep identifiers from different sources independent.",
+    "Venue is not mapped to the canonical contract or consumption output; retain it in the preserved original source evidence and lineage."
+  ],
+  "transformations": [
+    "Deal_Reference -> trade_id: trim_outer_whitespace",
+    "Trading_Desk -> book: trim_outer_whitespace",
+    "Asset_Code -> instrument: trim_outer_whitespace",
+    "Executed_Units -> units: parse_exact_decimal",
+    "Execution_Rate -> price: parse_exact_decimal",
+    "Settlement_Currency -> currency: trim_outer_whitespace, uppercase_currency, validate_supported_currency"
+  ],
+  "validation_rules": [
+    "Require the six mapped source columns and use the exact supported transformation sequence for each canonical target.",
+    "Preserve the product's existing deterministic quality rules, including required-field completeness, exact numeric parsing, zero-units and nonpositive-price boundaries, supported currencies, and source-local duplicate/conflict handling. Positive, negative, and fractional nonzero units are valid; missing identifiers are quarantined without imputation.",
+    "Deal_Reference is source-local: valid normalized equivalent records may be deduplicated, while conflicting or unresolved repeated identifiers, including groups containing invalid members, are quarantined. Identifiers shared across sources remain independent.",
+    "Execution_Rate is a per-unit price in Settlement_Currency; calculate trade_value using the existing exact units * price rule and its approved validation rules.",
+    "Supported currencies remain exactly USD, CAD, GBP and EUR; EU is unsupported and the affected record is quarantined without correction. Venue remains in source evidence and lineage, not canonical consumption."
+  ],
+  "uncertainties": [],
+  "clarification_questions": [],
+  "unsupported_conditions": [],
+  "verification_recommendations": [
+    "Verify the isolated trial preserves the confirmed zero-unit, unsupported-currency, missing-identifier, duplicate/conflict, and financial-validation dispositions.",
+    "Verify Venue remains available in original source evidence and lineage while absent from canonical consumption; review trial consumption and reconciliation evidence before any human approval."
+  ]
+}

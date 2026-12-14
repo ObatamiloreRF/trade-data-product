@@ -1,0 +1,110 @@
+{
+  "snapshot_id": "snap-20261214T063005738866Z-17325135",
+  "stage1": {
+    "stage": "record_reconciliation",
+    "status": "passed",
+    "input_count": 60,
+    "published_count": 41,
+    "quarantined_count": 17,
+    "excluded_count": 2,
+    "unaccounted_count": 0,
+    "checks": [
+      {
+        "check": "source_accountability",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "exactly_one_disposition",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "disposition_equation",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "canonical_attribute_association",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "published_financial_integrity",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "published_identity_uniqueness",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "identifier_group_decisions",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "findings_and_dispositions",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      }
+    ]
+  },
+  "stage2": {
+    "stage": "candidate_output_reconciliation",
+    "status": "passed",
+    "checks": [
+      {
+        "check": "candidate_integrity_and_identity",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "output_schemas",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "canonical_serialized_values",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "canonical_source_reassociation",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "disposition_and_finding_outputs",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "snapshot_identity",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      },
+      {
+        "check": "consumption_reconciliation",
+        "status": "passed",
+        "failure_count": 0,
+        "failures": []
+      }
+    ]
+  }
+}

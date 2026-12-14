@@ -57,13 +57,20 @@ def _duplicate_finding(candidate: dict[str, object], representative: dict[str, o
 
 
 def _process_source_specs(source_specs: list[tuple[str, str | Path, str | Path, str | Path]]) -> dict[str, object]:
+    loaded = []
+    for source_identity, source_path, config_path, evidence_path in source_specs:
+        verified = verify_approved_configuration(config_path, evidence_path, source_identity)
+        loaded.append((source_identity, source_path, verified["verified_config"], verified["configuration_id"], verified["configuration_fingerprint"]))
+    return process_loaded_sources(loaded)
+
+
+def process_loaded_sources(loaded: list[tuple[str, str | Path, dict[str, object], str, str]]) -> dict[str, object]:
+    """Run the shared engine on (identity, input path, configuration, configuration id, fingerprint) tuples."""
     source_records: list[dict[str, object]] = []
     verified_configs: dict[str, dict[str, object]] = {}
     sources: dict[str, dict[str, object]] = {}
 
-    for source_identity, source_path, config_path, evidence_path in source_specs:
-        verified = verify_approved_configuration(config_path, evidence_path, source_identity)
-        source_config = verified["verified_config"]
+    for source_identity, source_path, source_config, configuration_id, fingerprint in loaded:
         required_columns = source_config["structure"]["required_columns"]
         profile = profile_source_csv(source_path, required_columns)
         verified_configs[source_identity] = source_config
@@ -71,8 +78,8 @@ def _process_source_specs(source_specs: list[tuple[str, str | Path, str | Path, 
             "input_file": str(source_path),
             "input_sha256": hashlib.sha256(Path(source_path).read_bytes()).hexdigest(),
             "record_count": profile["record_count"],
-            "configuration_id": verified["configuration_id"],
-            "configuration_fingerprint": verified["configuration_fingerprint"],
+            "configuration_id": configuration_id,
+            "configuration_fingerprint": fingerprint,
         }
         source_records.extend(read_source_csv(source_path, source_identity, required_columns))
 

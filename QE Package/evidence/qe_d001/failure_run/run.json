@@ -1,0 +1,24 @@
+{
+  "workflow": "A",
+  "snapshot_id": "snap-20261214T061018485522Z-96b66bd5",
+  "status": "failed",
+  "failed_stage": "activation",
+  "error": "OSError: QE injected active-manifest commit failure",
+  "stages": {
+    "registry": "passed",
+    "processing": "passed",
+    "reconciliation_stage1": "passed",
+    "candidate_generation": "passed",
+    "reconciliation_stage2": "passed",
+    "snapshot_manifest": "passed",
+    "activation": "failed"
+  },
+  "started_utc": "2026-12-14T06:10:18+00:00",
+  "previous_active_snapshot_id": "snap-20261214T060945119546Z-6969c55e",
+  "abandoned_candidates_removed": [],
+  "stage1": "passed",
+  "stage2": "passed",
+  "active_snapshot_id": "snap-20261214T060945119546Z-6969c55e",
+  "publication_status": "not_activated; previous snapshot preserved",
+  "finished_utc": "2026-12-14T06:10:18+00:00"
+}
