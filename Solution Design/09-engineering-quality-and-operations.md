@@ -40,6 +40,37 @@ The README will document actual commands after implementation establishes their 
 - No candidate output activates until reconciliation and validation succeed.
 - Error evidence identifies stage and actionable cause.
 
+## Reproducible Reviewer Operational States
+
+The product must support two isolated operational states using the same reusable application and processing engine.
+
+### Clean Operational Baseline
+
+The clean state contains:
+
+- Sources A and B available and approved.
+- Only Sources A and B registered for recurring processing.
+- Workflow A executable against the clean baseline.
+- Workflow B available for onboarding a separate unfamiliar source.
+- Independent baseline evidence and clean reference datasets preserved.
+
+A reviewer must be able to initialize this state through documented instructions. Initialization must not modify original reference datasets or delete existing evidence.
+
+### Completed Demonstration State
+
+The completed state may additionally preserve:
+
+- Completed Workflow B AI recommendations.
+- Human clarifications and final decisions.
+- Validated configuration fingerprints and approval evidence.
+- Source registration evidence.
+- Subsequent Workflow A execution results.
+- Independent Quality Engineering evidence.
+
+These artifacts are evidence and do not automatically alter source registration. Reproducing Workflow B from the clean baseline must use clean operational registration and isolated evidence, without deleting completed evidence or manually reversing configuration changes.
+
+The exact workspace isolation, initialization and replay mechanism is deferred to Implementation Planning. It must not require separate processing applications or duplicate pipelines.
+
 ## Repository and Data Organization
 
 Material areas should distinguish:
@@ -126,3 +157,15 @@ The README is implementation documentation and belongs in later authorized work.
 | FR-20 to FR-23, FR-24 to FR-28 | Execution, profiling and error handling |
 | NFR-1 to NFR-19 | Modularity, reproducibility, portability and snapshot safety |
 | PAC-12 to PAC-26 | Testability and acceptance coverage |
+
+## Single-Writer Operating Assumption
+
+The local prototype adopts a lightweight single-writer operating assumption:
+
+- Only one state-changing publication or registration operation may execute against the same operational workspace at a time.
+- Readers may consume the active snapshot through the active manifest without becoming state-changing writers.
+- No distributed locking, concurrent-writer service or automated recovery platform is required.
+
+This assumption limits concurrent or interrupted state-changing operations. It is not a distributed transaction guarantee or concurrent-writer safety claim. State-changing tools should document whether another operation is active and avoid continuing if the previous state is uncertain.
+
+Implementation details for lightweight coordination and candidate cleanup are deferred to Implementation Planning.

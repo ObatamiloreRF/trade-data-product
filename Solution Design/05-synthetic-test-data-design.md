@@ -60,6 +60,7 @@ The original reference datasets must remain unchanged and must not be overwritte
 - Candidate output serialization
 - Snapshot replacement
 - Failed and interrupted publication
+- Orphaned inactive candidate directory cleanup
 - Approved and unapproved configuration isolation
 - Configuration fingerprint mismatch
 - Generic unfamiliar-source onboarding

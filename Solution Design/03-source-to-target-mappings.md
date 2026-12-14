@@ -103,6 +103,8 @@ Source identity references in the registry and configuration must match. The con
 
 - Missing mapping configuration: source-level or pipeline-level failure.
 - Invalid or unapproved configuration: no operational activation.
+- Duplicate JSON object keys: configuration validation failure.
+- Invalid JSON structure or ambiguous configuration identity: no operational activation.
 - Modified configuration: approval fingerprint mismatch prevents use.
 - Missing required mapping: configuration validation failure.
 - Unsupported transformation identifier: candidate rejection or controlled enhancement request.

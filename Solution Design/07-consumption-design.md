@@ -60,6 +60,17 @@ Serialize canonical and consumption decimal values deterministically without bin
 
 The active manifest identifies the currently successful canonical, consumption and exception outputs for the run.
 
+## Snapshot Integrity
+
+- Activated snapshot contents are immutable once activated.
+- Candidate canonical, consumption and exception outputs remain isolated until validation succeeds.
+- Atomic active-manifest replacement is the publication commit point.
+- Consumers resolve the active manifest once per logical read operation and must not combine files from different snapshots.
+- Previously activated snapshot files remain available while referenced by readers.
+- Any failure before the publication commit point preserves the previous active snapshot.
+- Interrupted or abandoned candidate directories remain inactive.
+- Orphaned candidate directories may be removed only through controlled cleanup that cannot remove active or required evidence snapshots.
+
 ## Publication Safety
 
 - Missing or unreadable required source: no activation.

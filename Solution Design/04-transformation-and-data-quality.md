@@ -23,6 +23,21 @@ Define reusable Silver-layer transformation, quality validation, identifier-grou
 15. Calculate `trade_value` for eligible records.
 16. Assign exactly one final disposition to every input record.
 
+## Structural Integrity
+
+Before processing begins, the product must deterministically detect and reject or quarantine as applicable:
+
+- Duplicate CSV header names.
+- Empty or ambiguous CSV headers.
+- Malformed CSV record widths that cannot be reliably associated with headers.
+- Missing required source columns.
+- Invalid JSON configuration structures.
+- Duplicate JSON object keys.
+- Missing or unreadable required source files.
+- Configuration approval fingerprint mismatches or invalid approval evidence references.
+
+Ambiguous structures must not silently influence mappings or publication. Required-source structural failures block the affected source and prevent misleading publication. Individual malformed record widths may be handled as record-level findings only when the source structure remains unambiguous and source-record association is reliable.
+
 ## Cleansing and Standardization
 
 Shared rules:
