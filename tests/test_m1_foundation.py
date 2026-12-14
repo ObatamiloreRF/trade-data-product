@@ -92,8 +92,8 @@ def test_workspace_initialization_creates_isolated_structure(tmp_path):
 
 
 def test_known_source_configuration_fingerprints():
-    assert configuration_fingerprint("config/approved/source_a.json") == "95d39e4c464aeba266cf35af7380fe7edc59b83a9a3541564de030801d776db9"
-    assert configuration_fingerprint("config/approved/source_b.json") == "0053685097e06574a3e7c7b34adef7a2c35d0cbfed47f2a7f41d3382984445df"
+    assert configuration_fingerprint("config/approved/source_a.json") == "acf19bf8ce74ee636df54102baf531c0d92dacc7c228241cfe30368570e10028"
+    assert configuration_fingerprint("config/approved/source_b.json") == "5c935c53c14a54563c5b67cce240023ace125446d086b3ad6bb34956affb6630"
 
 
 def test_semantic_configuration_change_invalidates_approval(tmp_path):
@@ -177,7 +177,6 @@ def test_source_configuration_missing_duplicate_and_unsupported_validation():
         "source_identity": "TEST",
         "configuration_id": "TEST_1",
         "configuration_version": "1",
-        "required_source": True,
         "structure": {"required_columns": ["ID", "Book", "Instrument", "Units", "Price", "Currency"]},
         "mappings": {
             "ID": {"target": "trade_id", "transformations": ["trim_outer_whitespace"]},
@@ -191,6 +190,10 @@ def test_source_configuration_missing_duplicate_and_unsupported_validation():
         "derived_fields": {"source_system": "TEST", "trade_value": "units * price"},
     }
     assert validate_source_config(valid) == []
+
+    legacy_participation_flag = dict(valid)
+    legacy_participation_flag["required_source"] = True
+    assert any("Unsupported source configuration property: required_source" in finding for finding in validate_source_config(legacy_participation_flag))
 
     missing = dict(valid)
     missing["mappings"] = {"ID": valid["mappings"]["ID"]}

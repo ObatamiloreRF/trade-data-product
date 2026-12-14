@@ -44,15 +44,12 @@ def validate_source_config(config: dict[str, Any]) -> list[str]:
     """Validate the complete M1 source configuration contract."""
     findings: list[str] = []
 
-    allowed_top = {"source_identity", "configuration_id", "configuration_version", "required_source", "structure", "mappings", "supported_validation_rules", "derived_fields"}
+    allowed_top = {"source_identity", "configuration_id", "configuration_version", "structure", "mappings", "supported_validation_rules", "derived_fields"}
     findings += [f"Unsupported source configuration property: {name}" for name in sorted(set(config) - allowed_top)]
 
     for name in ("source_identity", "configuration_id", "configuration_version"):
         if not isinstance(config.get(name), str) or not config[name].strip():
             findings.append(f"Missing or invalid source configuration property: {name}")
-
-    if not isinstance(config.get("required_source"), bool):
-        findings.append("required_source must be a boolean")
 
     structure = config.get("structure")
     required_columns: list[str] = []
@@ -109,7 +106,7 @@ def validate_source_config(config: dict[str, Any]) -> list[str]:
                 if not isinstance(transformation, str) or transformation not in SUPPORTED_TRANSFORMATIONS:
                     findings.append(f"Unsupported transformation for {source_field}: {transformation}")
 
-    if isinstance(required_columns, list):
+    if isinstance(required_columns, list) and all(isinstance(name, str) for name in required_columns):
         mapped_columns = list(mappings.keys())
         missing_mappings = sorted(set(required_columns) - set(mapped_columns))
         extra_mappings = sorted(set(mapped_columns) - set(required_columns))

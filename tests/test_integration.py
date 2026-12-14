@@ -7,7 +7,6 @@ def test_baseline_end_to_end_run(tmp_path):
     result = run_product(
         "fixtures/baseline/source_a.csv",
         "fixtures/baseline/source_b.csv",
-        "config/approved/mappings.json",
         str(tmp_path),
     )
 
@@ -23,7 +22,6 @@ def test_extended_end_to_end_run_reconciles(tmp_path):
     result = run_product(
         "fixtures/extended/source_a.csv",
         "fixtures/extended/source_b.csv",
-        "config/approved/mappings.json",
         str(tmp_path),
     )
 

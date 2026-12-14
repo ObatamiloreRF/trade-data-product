@@ -2,7 +2,6 @@
   "source_identity": "SOURCE_ID",
   "configuration_id": "SOURCE_CONFIG_ID",
   "configuration_version": "1",
-  "required_source": true,
   "structure": {
     "required_columns": ["SOURCE_IDENTIFIER_COLUMN"]
   },

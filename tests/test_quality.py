@@ -1,15 +1,20 @@
 from trade_data_product.quality import evaluate_duplicates, evaluate_record
+from trade_data_product.registry import load_source_config
 from trade_data_product.transformation import transform_source_record
 
 
 def source_record(trade_id="T001", source="SOURCE_A", instrument="AAPL", quantity="100", price="185.50", currency="USD", row="2"):
     if source == "SOURCE_A":
+        source_config = load_source_config("config/approved/source_a.json")
         raw = {"source_system": source, "Trade_ID": trade_id, "Book": "EQ_US", "Instrument": instrument,
-               "Quantity": quantity, "Price": price, "Currency": currency, "__source_row": row}
+               "Quantity": quantity, "Price": price, "Currency": currency, "__source_row": row,
+               "__source_ordinal": 1, "__source_physical_line": 2}
     else:
+        source_config = load_source_config("config/approved/source_b.json")
         raw = {"source_system": source, "Transaction_Ref": trade_id, "Portfolio": "EQ_US", "Security": instrument,
-               "Units": quantity, "Trade_Price": price, "CCY": currency, "__source_row": row}
-    return transform_source_record(raw)
+               "Units": quantity, "Trade_Price": price, "CCY": currency, "__source_row": row,
+               "__source_ordinal": 1, "__source_physical_line": 2}
+    return transform_source_record(raw, source_config)
 
 
 def test_missing_identifier_is_quarantined():

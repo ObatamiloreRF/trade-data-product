@@ -2,7 +2,6 @@
   "source_identity": "SOURCE_A",
   "configuration_id": "SOURCE_A_APPROVED_1",
   "configuration_version": "1",
-  "required_source": true,
   "structure": {
     "required_columns": [
       "Trade_ID",

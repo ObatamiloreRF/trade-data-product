@@ -11,9 +11,8 @@ from .reconciliation import reconcile_records
 from .reporting import write_findings_csv
 
 
-def run_product(source_a: str, source_b: str, approved_mapping: str,
-                output_dir: str = "output") -> dict[str, object]:
-    result = process_sources(source_a, source_b, approved_mapping)
+def run_product(source_a: str, source_b: str, output_dir: str = "output") -> dict[str, object]:
+    result = process_sources(source_a, source_b)
 
     published = result["published"]
     quarantined = result["quarantined"]
