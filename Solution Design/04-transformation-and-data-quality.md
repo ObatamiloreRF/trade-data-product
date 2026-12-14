@@ -2,120 +2,139 @@
 
 ## Scope
 
-Define deterministic transformation sequencing, completeness and validity checks, correction behavior, duplicate evaluation and quality findings.
+Define reusable Silver-layer transformation, quality validation, identifier-group evaluation and disposition behavior.
 
 ## Processing Sequence
 
-1. Read source row and attach `source_system`.
-2. Validate source configuration and required source columns.
-3. Map source fields to canonical names.
-4. Normalize approved text and identifier whitespace.
-5. Normalize currency trim and uppercase.
-6. Parse quantity and price into `Decimal`.
-7. Apply completeness and numeric validity checks.
-8. Apply approved correction rules and revalidate.
-9. Evaluate canonical consistency and trade-value eligibility.
-10. Evaluate exact duplicates and conflicting identifier groups.
-11. Assign exactly one final disposition.
-12. Emit findings and reconciliation evidence.
+1. Load and validate the approved source registry and configuration.
+2. Read the source while preserving original values and source-record references.
+3. Verify structural compatibility and required columns.
+4. Map configured source attributes to canonical attributes.
+5. Apply approved outer-whitespace trimming and currency normalization.
+6. Preserve original and normalized values separately.
+7. Parse `units` and `price` into exact `Decimal` values.
+8. Evaluate completeness, numeric validity, financial boundaries and currency support.
+9. Preserve invalid members in source-local identifier-group evaluation.
+10. Establish identifier groups using `(source_system, normalized_trade_id)`.
+11. Identify unresolved conflicts before duplicate exclusion.
+12. Quarantine every member of an unresolved conflict group.
+13. Evaluate exact or normalized equivalence only within reliably resolved valid groups.
+14. Retain one deterministic representative and traceably exclude redundant valid copies.
+15. Calculate `trade_value` for eligible records.
+16. Assign exactly one final disposition to every input record.
 
-## Standardization Rules
+## Cleansing and Standardization
 
-- Canonical field names are lower-case and fixed.
-- Identifier case is preserved.
-- Identifier whitespace is trimmed and logged as a correction.
-- Book and instrument values are preserved unless a separately approved rule exists.
-- Currency whitespace is removed and currency text is uppercased.
-- Null, empty and whitespace-only values remain distinguishable in source metadata.
-- Numeric values use `Decimal`.
+Shared rules:
 
-## Completeness Rules
+- Trim applicable leading and trailing whitespace.
+- Preserve meaningful internal whitespace.
+- Preserve identifier, book and instrument capitalization unless a separate approved rule exists.
+- Normalize currency to uppercase before supported-currency validation.
+- Preserve original values separately from normalized values.
+- Do not infer missing identifiers or financial values.
+- Do not impute missing mandatory attributes.
+- Use approved transformations only; unsupported behavior requires human-governed enhancement.
 
-| Field | Missing Handling |
+Source-specific rules may define which approved shared transformations apply, but may not weaken product-level financial or governance rules.
+
+## Financial Validity
+
+| Condition | Disposition |
 |---|---|
-| `trade_id` | Quarantine; do not generate a replacement |
-| `source_system` | Pipeline configuration or source-adapter error |
-| `book` | Quarantine or approved deterministic correction |
-| `instrument` | Quarantine or approved deterministic correction |
-| `quantity` | Quarantine; no financial imputation |
-| `price` | Quarantine; no financial imputation |
-| `currency` | Quarantine unless an approved deterministic rule resolves it |
+| Positive units | Valid |
+| Negative units | Valid as signed trading activity |
+| Fractional units | Valid |
+| Zero units | Quarantine |
+| Positive price | Valid |
+| Negative price | Quarantine |
+| Zero price | Quarantine |
+| Missing units or price | Quarantine |
+| Invalid units or price | Quarantine |
+| NaN or infinite units or price | Quarantine |
+| Unsupported or missing currency | Quarantine |
 
-## Validity Rules
+`trade_value` is calculated only after units and price pass validity checks:
 
-- Quantity and price must parse successfully as Decimal.
-- NaN and infinity representations are invalid.
-- Negative quantity may be permitted only under the proposed equity-focused rule.
-- Zero quantity is proposed invalid.
-- Fractional quantity is proposed permitted.
-- Negative price is proposed invalid.
-- Zero price is proposed invalid.
-- Fractional price is proposed permitted.
-- Currency must be valid after normalization against a documented currency reference.
-- These financial outcomes require explicit human confirmation before implementation expected results are finalized.
+```text
+trade_value = units * price
+```
 
-## Identifier and Duplicate Rules
+No intermediate rounding or unapproved publication rounding is permitted.
 
-Evaluate duplicates after approved identifier whitespace normalization:
+## Decimal Precision
 
-| Scenario | Disposition |
-|---|---|
-| Exact duplicate within source | Retain one Published record and exclude additional exact copies with traceability |
-| Conflicting records sharing `(source_system, trade_id)` | Quarantine the conflicting group; do not arbitrarily select a record |
-| Same identifier across different sources | Retain both otherwise valid records |
-| Missing identifier | Quarantine |
-| Identifier with surrounding whitespace | Trim, log correction, and revalidate the composite key |
-| Identifier case difference | Preserve case; do not apply case-insensitive semantics |
+- Parse numeric text using `Decimal`.
+- Do not convert through binary floating-point values.
+- Set sufficient arithmetic precision for exact operand multiplication and accumulated aggregation.
+- Detect inexact operations, overflow and other unsupported numeric conditions.
+- Never silently round or truncate.
+- Retain original source numeric text separately from canonical numeric values.
 
-Duplicate evaluation uses the canonical composite key `(source_system, trade_id)`, not trade ID alone.
+## Identifier-Conflict and Duplicate Precedence
 
-## Correction Rules
+Before duplicate exclusion:
 
-A correction is allowed only for a documented deterministic rule. Approved correction candidates include:
+1. Preserve every original record.
+2. Evaluate validity and financial findings.
+3. Build source-local identifier groups after approved identifier normalization.
+4. Include every reliably identifiable identifier member, including invalid members.
+5. Determine whether the group has conflicting records or cannot reliably establish equivalence.
+6. Quarantine every member of an unresolved conflict group.
+7. For a resolved valid-equivalence group, retain one deterministic representative.
+8. Exclude redundant valid copies traceably.
 
-- Identifier surrounding-whitespace removal
-- Currency surrounding-whitespace removal
-- Currency uppercase conversion
+Failed numeric conversions must never establish duplicate equivalence. Invalid records must not be excluded as valid duplicates. Missing identifiers remain quarantined without invented identifiers. Cross-source identifiers remain separate unless an authoritative economic matching rule is approved.
 
-Corrections must:
+## Quality Architecture
 
-- Preserve the original value
-- Log the rule ID and applied change
-- Revalidate completeness and validity
-- Remain distinguishable from the final disposition
+Use reusable functions or a small rule organization with:
 
-## Consistency Rules
+- Stable rule IDs
+- Applicability
+- Required source fields
+- Rule outcome
+- Finding reason code
+- Original value
+- Normalized or corrected value
+- Source-record reference
+- Final disposition association
 
-- Candidate record must satisfy canonical field requirements.
-- Quantity and price must be numerically valid under approved policy.
-- Trade value is eligible only after quantity and price are valid.
-- Currency format must be valid after normalization.
-- Source provenance must match the source adapter.
+A record may produce multiple findings. Finding status, human investigation status, final disposition and execution status remain separate.
 
-## Quality Finding Fields
+## Quality Finding Contract
 
 Each finding should include:
 
-- `finding_id`
-- `source_system`
-- `source_row`
-- `source_trade_id`
-- `rule_id`
-- `field_name`
-- `severity`
-- `reason_code`
-- `original_value`
-- `corrected_value`
-- `disposition`
+- Finding ID
+- Snapshot and source identity
+- Source file identity
+- Source-record ordinal and physical line when required
+- Rule ID
+- Field name
+- Reason code
+- Severity
+- Original value
+- Normalized or corrected value
+- Related identifier group
+- Human investigation status
+- Final disposition when established
+
+## Final Dispositions
+
+| Disposition | Meaning |
+|---|---|
+| Published | Valid canonical record passes publication requirements |
+| Quarantined | Record cannot safely publish because it is missing, invalid, conflicting or unresolved |
+| Excluded | Redundant valid copy is intentionally removed under approved duplicate handling |
+
+Every input in a successfully completed run receives exactly one final disposition.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| FR-6 to FR-8 | Deterministic normalization | Transformation engine | Designed |
-| FR-11 | Missing and invalid handling | Completeness and validity engine | Designed |
-| FR-12 | Composite key and duplicate behavior | Duplicate engine | Previously approved |
-| DQR-1 to DQR-14 | Completeness, validity and correction | Quality engine | Designed |
-| DQR-15 to DQR-19 | Duplicate and identifier classification | Duplicate engine | Designed |
-| DQR-20 to DQR-23 | Quality findings and traceability | Quality report | Designed |
-| PAC-4 to PAC-7 | Numeric and quality validation evidence | Test strategy | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| FR-6 to FR-12, FR-24 to FR-28 | Configuration, normalization, profiling and disposition |
+| DR-11 to DR-21 | Cleansing, exact decimals and financial boundaries |
+| DQR-1 to DQR-17, DQR-28 to DQR-32 | Completeness, validity, conflicts and duplicate handling |
+| PAC-4 to PAC-7, PAC-15 to PAC-18, PAC-26 | Quality and boundary verification |

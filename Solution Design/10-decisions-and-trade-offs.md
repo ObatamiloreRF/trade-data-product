@@ -2,87 +2,69 @@
 
 ## Scope
 
-Maintain an explicit decision log for approved decisions, proposed design choices and unresolved human approval dependencies.
+Record approved architecture, technical decisions and genuinely unresolved design questions.
 
-## Decision Log
+## Approved Technical Decisions
 
-| Decision ID | Topic | Approved or Proposed Decision | Rationale | Status |
+| Decision ID | Topic | Selected approach | Rationale | Requirement references |
 |---|---|---|---|---|
-| SD-001 | Implementation technology | Python, CSV, Python `Decimal`, pytest | Lightweight, reproducible and proportionate | Approved at this design stage |
-| SD-002 | Canonical uniqueness key | `(source_system, trade_id)` | Avoids assumption of global trade identifiers | Approved direction |
-| SD-003 | Exact duplicates | Retain one record; exclude additional exact copies with traceability | Prevents duplicate volume and trace loss | Approved |
-| SD-004 | Conflicting duplicate group | Quarantine the entire conflicting group | Avoid arbitrary record selection | Approved |
-| SD-005 | Cross-source collisions | Retain both valid source records | Identifiers are source-local | Approved |
-| SD-006 | Missing identifier | Quarantine; do not generate replacement | Avoid invented identifiers | Approved |
-| SD-007 | Identifier whitespace | Trim and log correction | Enables consistent composite-key evaluation | Approved |
-| SD-008 | Identifier casing | Preserve original case; no case-insensitive semantics | Avoid unauthorized identifier alteration | Approved |
-| SD-009 | Missing source values | Do not impute or invent values | Preserves source integrity | Approved |
-| SD-010 | Currency normalization | Trim whitespace and uppercase | Deterministic normalization | Approved |
-| SD-011 | Currency symbols | Do not infer currency from symbols | Prevent ambiguous conversion | Approved |
-| SD-012 | Baseline fixtures | Preserve provided baseline records unchanged | Establishes independent baseline | Approved |
-| SD-013 | Synthetic fixtures | Generate 15–20 records per source in Package 4 | Provides representative testing coverage | Approved |
-| SD-014 | Extended fixture manifest | Independently records scenarios and expected outcomes | Prevents pipeline behavior from determining test expectations | Approved |
-| SD-015 | Record dispositions | Published, Quarantined and Excluded | Creates mutually exclusive reconciliation categories | Proposed; confirm consolidated design |
-| SD-016 | Trade value | `quantity * price` with Decimal | Derived canonical calculation | Proposed; requires formula policy approval |
-| SD-017 | Negative quantities | May represent signed activity | Equity-focused proposed assumption | Requires confirmation |
-| SD-018 | Zero quantity | Proposed invalid | Avoid meaningless or invalid traded quantity | Requires confirmation |
-| SD-019 | Fractional quantity | Proposed permitted | Supports realistic equity and analytical cases | Requires confirmation |
-| SD-020 | Negative price | Proposed invalid | Equity-focused proposed assumption | Requires confirmation |
-| SD-021 | Zero price | Proposed invalid | Avoid division or value ambiguity in scope | Requires confirmation |
-| SD-022 | Fractional price | Proposed permitted | Supports realistic decimal prices | Requires confirmation |
-| SD-023 | Financial precision | Decimal arithmetic; no premature rounding | Prevents binary floating-point distortion | Precision and rounding require confirmation |
-| SD-024 | Primary consumption | Traded value by book and currency with trade count | Currency-safe and reusable | Proposed; confirm aggregation naming |
-| SD-025 | Cross-currency aggregation | Not performed without approved FX methodology | Prevents misleading monetized totals | Approved |
-| SD-026 | AI capability | AI-assisted source mapping and onboarding | Reduces repetitive mapping analysis and surfaces semantic ambiguity for human review | Proposed; tool and evidence method remain to select |
-| SD-027 | AI runtime | No live LLM dependency | Deterministic operational processing | Proposed; confirm as design direction |
-| SD-028 | Currency validation reference | Locally available versioned supported-currency list or ISO reference | Enables deterministic validation | Proposed; Package 3 implementation choice |
+| DD-01 | Product architecture | Python, CSV, logical Bronze/Silver/Gold, one reusable engine | Lightweight, maintainable and sufficient for the prototype | BR-8, BR-11 to BR-13, NFR-1 to NFR-19 |
+| DD-02 | Source configuration | JSON registry plus individual approved source configurations controlling runtime | Avoids hardcoded source mappings and supports configuration-driven onboarding | FR-5, FR-17, FR-27, DR-4 to DR-8 |
+| DD-03 | Financial precision | Python `Decimal`, exact parsing and sufficient arithmetic context | Avoids binary floating-point loss and unapproved rounding | DR-14, DR-16, DR-18, DQR-31 |
+| DD-04 | Snapshot publication | Staged outputs and manifest-controlled atomic activation | Protects the last successful snapshot and output consistency | FR-28, NFR-17, DQR-33 |
+| DD-05 | Operational AI interface | Reusable Copilot prompt/skill or equivalent with deterministic utilities and fallback | Enables engineer-usable onboarding without live-runtime dependency | FR-18 to FR-19, FR-27, AIGR-1 to AIGR-18 |
+| DD-06 | Approval integrity | Fingerprint or equivalent approval association with exact validated configuration | Prevents modification or unapproved activation | AIGR-7 to AIGR-12 |
+| DD-07 | Repository organization | Separate reference, operational, onboarding, proposed, approved, evidence and output areas | Minimizes accidental activation and evidence loss | NFR-14, NFR-19 |
+| DD-08 | Source C | Fully deferred to independent Quality Engineering | Ensures genuine source reusability and prevents tailoring | FR-27, PAC-20, PAC-24 |
+| DD-09 | Identifier conflicts | Invalid members remain in group evaluation; unresolved conflicts quarantine every member | Prevents invalid data or failed conversion from hiding a repeated-ID conflict | DQR-16 to DQR-17, DQR-30, PAC-18 |
 
-## Duplicate and Identifier Decisions
+## Approved Business Policies Reflected in Design
 
-- Composite uniqueness is source-aware.
-- Identifier case remains significant.
-- Duplicate evaluation occurs after approved normalization.
-- Conflicting groups are quarantined, not merged.
-- Exact duplicates are excluded with traceability.
+- Canonical attribute is `units`; source A `Quantity` and source B `Units` remain source columns.
+- Source-local identity is `(source_system, trade_id)`.
+- Positive, negative and fractional units are valid.
+- Zero units are quarantined.
+- Positive prices are valid; negative and zero prices are quarantined.
+- Missing, invalid and non-finite financial values are quarantined.
+- Trade value is `units * price`.
+- Supported prototype currencies are USD, CAD, GBP and EUR.
+- Missing or unsupported currencies are quarantined.
+- Currency aggregation is prohibited across currencies without approved FX.
+- Exact duplicates and valid normalized equivalents retain one representative and exclude redundant valid copies only outside unresolved identifier conflicts.
+- Conflicting source-local identifier groups are quarantined without arbitrary selection.
+- Full snapshot processing replaces the previous successful snapshot after validation; no historical accumulation is required.
+- AI recommendations require human review and cannot activate themselves.
 
-## Cleansing Decisions
+## Technical Trade-offs
 
-- Identifier whitespace is corrected and traced.
-- Currency whitespace and uppercase normalization are approved.
-- Missing values are not imputed.
-- Book and instrument values are preserved unless separately approved.
+| Alternative | Trade-off | Selected rationale |
+|---|---|---|
+| Hardcoded source adapters | Simple but unsuitable for extensibility | Rejected because new sources require core code changes |
+| Single registry plus mapping files | Slightly more files but clear authority | Approved for maintainability and approval fingerprinting |
+| Binary float | Fast but lossy | Rejected for financial processing |
+| Fixed decimal scale | Simple serialization but potentially unapproved rounding | Rejected; preserve exact values without imposed scale |
+| Database-backed snapshot system | Stronger concurrency but unnecessary infrastructure | Rejected for this lightweight local product |
+| Direct output writes | Simple but unsafe | Rejected in favor of staging and atomic manifest activation |
+| Live AI runtime | Convenient but nondeterministic and unavailable offline | Rejected; recurring processing remains deterministic |
 
-## Financial and Precision Decisions
+## Decimal Implementation Considerations
 
-The formula is proposed as quantity multiplied by price. Precision, rounding and serialization remain unresolved. Negative and zero quantity/price outcomes require explicit confirmation.
+The implementation must calculate sufficient precision for operand multiplication and accumulation. It must detect inexact operations and unsupported conditions rather than silently reducing precision. Practical memory or file-size limits, if encountered, are implementation limits and require separate human review; they are not financial business rules.
 
-## Currency Decisions
+## Reusable AI Interface Consideration
 
-- Normalize trim and uppercase.
-- Validate through documented reference.
-- Do not infer from symbols.
-- Do not perform FX conversion.
+The preferred operational interface is a repository prompt or skill only if supported by the actual environment. If unavailable, a manual or alternative AI-assisted workflow must invoke the same deterministic profiling, validation and registration utilities.
 
-## Reconciliation Decisions
+## Genuinely Unresolved Design Decisions
 
-- Every input has exactly one disposition.
-- Quality findings remain separate from disposition counts.
-- The reconciliation formula is fixed as the proposed design.
-- Exact reporting fields remain implementation-detail decisions.
+No approved business policy requires reopening. Routine implementation details remain within authorized Solution Design scope. Any discovered need for a new material architectural component or business rule must be reported rather than silently approved.
 
-## AI Governance Decisions
+## Requirements Mapping
 
-- AI output is a proposal.
-- Human authority approves, rejects or modifies.
-- Runtime loads approved configuration only.
-- No live AI is required for pipeline execution.
-- Improvement evidence must be actual and measurable or observable.
-
-## Deferred Decisions
-
-- Final quantity and price validity outcomes
-- Precision and rounding scale
-- Currency reference implementation
-- Exception report physical format
-- AI tool and productivity evidence method
-- Package 3 implementation detail
+| Requirements | Design coverage |
+|---|---|
+| BR-11 to BR-14 | Recurring processing, onboarding and snapshot integrity |
+| DR-14 to DR-28 | Financial precision and canonical publication |
+| DQR-14 to DQR-33 | Dispositions, conflicts and reconciliation |
+| AIGR-1 to AIGR-18 | AI governance and approval integrity |
+| PAC-15 to PAC-26 | Verification and onboarding coverage |

@@ -2,126 +2,107 @@
 
 ## Scope
 
-Define traceable synthetic fixture scenarios for generation during Package 4. No fixture file or synthetic record is created during Solution Design.
+Define generic implementation and verification fixture strategies. No fixtures are created by this Solution Design activity.
 
-## Baseline Fixtures
+## Baseline Reference Data
 
-- Source A baseline: `T001` and `T002` with supplied values.
-- Source B baseline: `TX100` and `TX101` with supplied values.
-- Both baseline and extended fixtures will use the same reusable pipeline.
-- Baseline expectations must be defined independently from implementation behavior.
+The supplied approved baseline contains:
 
-## Extended Synthetic Fixtures
+- Source A: 20 input records
+- Source B: 20 input records
+- Total: 40 input records
+- Expected Published: 32
+- Expected Quarantined: 7
+- Expected Excluded: 1
+- Expected Unaccounted: 0
 
-Package 4 will generate approximately 15–20 records per source.
+Baseline expected consumption and dispositions are defined in the approved Requirements Package and remain independent of implementation behavior.
 
-The exact distribution may vary only to avoid redundant scenarios or provide meaningful multiple-issue coverage.
+The original reference datasets must remain unchanged and must not be overwritten by operational or demonstration data.
 
-## Scenario Register
+## Fixture Categories
 
-| Scenario ID | Source | Testing Purpose | Input Issue | Requirements | Expected Outcome Status |
-|---|---|---|---|---|---|
-| STF-001 | Both | Valid baseline | No issue | FR-1 to FR-10 | Published if approved validations pass |
-| STF-002 | A/B | Missing each source attribute | Null-like representation | DQR-1 to DQR-3 | Quarantine or approved correction pending field rule |
-| STF-003 | A/B | Empty-string missing value | Empty string | DQR-1 to DQR-3 | Missing, not invalid, finding and disposition |
-| STF-004 | A/B | Whitespace-only missing value | Only whitespace | DQR-1 to DQR-3 | Missing after trim; finding and disposition |
-| STF-005 | A | Exact duplicate | Identical source-local record | DQR-15 to DQR-16 | One Published, additional copies Excluded with traceability |
-| STF-006 | B | Exact duplicate | Identical source-local record | DQR-15 to DQR-16 | One Published, additional copies Excluded with traceability |
-| STF-007 | A | Conflicting duplicate | Same ID with different attributes | DQR-17 | Quarantine conflicting group |
-| STF-008 | B | Conflicting duplicate | Same ID with different attributes | DQR-17 | Quarantine conflicting group |
-| STF-009 | Both | Cross-source collision | Same ID in each source | DQR-18 | Retain both otherwise valid records |
-| STF-010 | A/B | Missing identifier | Null, empty or whitespace ID | DQR-14, DQR-20 | Quarantine; do not generate identifier |
-| STF-011 | A/B | Identifier whitespace | Leading or trailing whitespace | DQR-12, DQR-13 | Trim; log correction; revalidate composite key |
-| STF-012 | A/B | Identifier case variation | Same or conflicting mixed-case ID | DQR-18, DQR-19 | Preserve case; no case-insensitive semantics |
-| STF-013 | A/B | Positive quantities | Positive integer and decimal | DR-20, NFR-10 | Published if other rules pass; final boundary pending |
-| STF-014 | A/B | Negative quantity | Negative value | DR-20 | Pending business outcome; test scenario only |
-| STF-015 | A/B | Zero quantity | Zero | DR-20 | Proposed invalid but requires confirmation |
-| STF-016 | A/B | Fractional quantity | Decimal quantity | DR-20 | Proposed permitted but requires confirmation |
-| STF-017 | A/B | Positive price | Positive | DR-21 | Published if other rules pass; final boundary pending |
-| STF-018 | A/B | Negative price | Negative | DR-21 | Proposed invalid but requires confirmation |
-| STF-019 | A/B | Zero price | Zero | DR-21 | Proposed invalid but requires confirmation |
-| STF-020 | A/B | Fractional price | Decimal price | DR-21 | Proposed permitted but requires confirmation |
-| STF-021 | A/B | Non-numeric quantity | Text in quantity | DQR-6 | Quarantine or other approved disposition; no coercion |
-| STF-022 | A/B | Non-numeric price | Text in price | DQR-6 | Quarantine or other approved disposition; no coercion |
-| STF-023 | A/B | Currency uppercase | Already uppercase | DQR-8 | Normalize unchanged and validate |
-| STF-024 | A/B | Currency lowercase | Lowercase code | DQR-8 | Trim and uppercase |
-| STF-025 | A/B | Currency mixed case | Mixed-case code | DQR-8 | Trim and uppercase |
-| STF-026 | A/B | Currency whitespace | Leading and trailing whitespace | DQR-8 | Trim, uppercase and validate |
-| STF-027 | A/B | Missing currency | Null or empty | DQR-8 | Quarantine or approved correction outcome |
-| STF-028 | A/B | Invalid currency format | Wrong length or characters | DQR-8 | Quarantine or approved disposition |
-| STF-029 | A/B | Unsupported currency | Recognizable but unsupported code | DQR-8 | Quarantine or approved disposition |
-| STF-030 | A/B | Ambiguous currency symbol | Symbol without ISO code | DQR-8 | No inference; quarantine or approved disposition |
-| STF-031 | A/B | Multiple issues | Missing, invalid and duplicate conditions | DQR-24 to DQR-27 | One final disposition with multiple findings |
+| Category | Purpose |
+|---|---|
+| Original reference data | Business requirements and independent final baseline evidence |
+| Implementation fixtures | Small deterministic component examples |
+| Component fixtures | Mapping, parsing, quality, duplicate and reconciliation boundaries |
+| Integration fixtures | Full pipeline behavior and source regression |
+| Independent acceptance fixtures | Quality Engineering verification and final unfamiliar-source acceptance |
 
-## Missing-Value Scenarios
+## Generic Verification Scenarios
 
-Missing-value scenarios will cover all six original source attributes:
+- Source ingestion and source provenance
+- Added and removed unused columns
+- Reordered columns
+- Missing or renamed required columns
+- Recurring source profiling
+- Configuration-driven mappings
+- Canonical `units` mappings
+- Positive, negative, zero and fractional units
+- Positive, negative and zero prices
+- Missing, invalid and non-finite financial values
+- Two-decimal and high-precision financial values
+- Exact trade-value multiplication
+- Signed and gross aggregation
+- Supported and unsupported currencies
+- Exact duplicate groups
+- Valid normalized equivalent groups
+- Conflicting valid records
+- Mixed equivalent and conflicting groups
+- Invalid repeated identifier members
+- Cross-source identifier collisions
+- Missing identifiers
+- Source-row association
+- Quality findings with multiple conditions
+- Row-level reconciliation
+- Canonical and consumption reconciliation
+- Candidate output serialization
+- Snapshot replacement
+- Failed and interrupted publication
+- Approved and unapproved configuration isolation
+- Configuration fingerprint mismatch
+- Generic unfamiliar-source onboarding
+- Existing A/B source regression
 
-- Trade identifier
-- Book or portfolio
-- Instrument or security
-- Quantity or units
-- Price or trade price
-- Currency or CCY
+## Duplicate Verification Examples
 
-Each scenario will distinguish null representation, empty string and whitespace-only value where applicable.
+Fixtures may cover:
 
-## Duplicate and Identifier Scenarios
+- Valid exact duplicate records
+- Valid normalized-equivalent records
+- Conflicting source-local identifier groups
+- Mixed duplicate and conflict groups
+- Invalid members within repeated identifier groups
+- Cross-source identifier collisions
+- Missing identifiers
+- High-precision numeric differences
 
-- Exact duplicates are handled within source-local composite key context.
-- Conflicting groups are quarantined without arbitrary selection.
-- Cross-source collisions remain separate records.
-- Case remains significant.
-- Identifier whitespace is trimmed only after an approved rule and correction logging.
-- Missing identifiers never receive generated replacements.
+These examples remain generic design verification scenarios, not predefined Source C data.
 
-## Financial Precision Scenarios
+## Manifest Principles
 
-When implemented, include values that test:
+Any fixture manifest must record:
 
-- Positive and negative sign
-- Zero values
-- Fractional quantities
-- Fractional prices
-- Decimal precision boundaries
-- Trade-value calculation
-- Serialization scale
-- Signed versus gross trade-value interpretation
-
-Expected outcomes remain pending where financial policy is unresolved.
-
-## Currency Scenarios
-
-Use locally documented currency validation reference or supported-currency list. Ambiguous symbols must not be inferred.
-
-## Fixture Manifest
-
-Package 4 will maintain a manifest containing:
-
-- Scenario ID
-- Source system
-- Source reference
+- Scenario identifier
+- Source fixture reference
 - Intended issue
-- Original fixture value
-- Associated requirement IDs
+- Original source value
 - Independently defined expected outcome
-- Approved disposition
-- Quality rule IDs
-- Baseline or extended fixture classification
+- Required disposition
+- Requirement identifiers
+- Quality rule identifiers
+- Whether the scenario is component, integration or acceptance scope
 
-The processing pipeline must not consult the manifest to determine record behavior.
+The processing pipeline must not consult a test manifest to determine record behavior.
 
 ## Test Isolation
 
-- No live or sensitive values are used.
-- Provided baseline records remain unchanged.
-- Repeated fixture generation is deterministic.
-- Baseline and extended fixtures use the same pipeline.
+- Synthetic fixtures must not overwrite original reference datasets.
+- Fixtures must be traceable and independently expected outcomes must be defined before execution.
+- No verification scenario is considered passed solely from successful execution.
+- AI onboarding evidence must be separate from deterministic test evidence.
 
-## Requirements Mapping
+## Source C Deferral
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| DQR-1 to DQR-27 | Scenario coverage for quality behavior | Fixture matrix | Designed |
-| PAC-5 to PAC-7 | Missing, duplicate and financial validation evidence | Fixture scenarios | Verification pending |
-| PAC-12, PAC-14 | Test and error evidence | pytest fixtures | Implementation pending |
+Source C remains an independent, unseen Quality Engineering acceptance dataset. No Source C schema, records, mappings or expected results are established here.

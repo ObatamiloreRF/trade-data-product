@@ -2,99 +2,127 @@
 
 ## Scope
 
-Define implementation-quality, testing, reproducibility, setup and documentation expectations.
+Define implementation-quality, testing, reproducibility, operational entry points and error handling.
 
-## Code Organization
+## Proposed Modules
 
-Proposed modules:
-
-- Source adapters
-- Mapping configuration
-- Canonical transformation
-- Decimal and trade-value calculation
+- Source registry and configuration loading
+- Profiling and compatibility utilities
+- Mapping and canonical transformation
+- Decimal and trade-value processing
 - Currency validation
 - Data-quality and duplicate engines
 - Disposition and reconciliation
-- Consumption output
+- Candidate staging and snapshot publication
+- Consumption generation
 - Execution runner
-- AI proposal structural validation
+- AI proposal, validation and approval utilities
 
-## Reproducible Execution
+Prefer functions and concise modules rather than unnecessary classes or services.
 
-- Approved equivalent inputs and configuration produce equivalent outputs.
-- CSV inputs and serialized outputs are deterministic.
-- Dependency setup is documented in the implementation README.
-- Pipeline stages emit identifiable completion or failure status.
+## Operational Entry Points
 
-## Setup and Dependencies
+Design contracts, not implemented commands:
 
-Confirmed dependencies:
+- Recurring processing: process the complete approved source collection
+- Independent profiling: profile one source without processing or modifying it
+- Configuration validation: validate a candidate source configuration
+- Trial processing: process candidate source data in isolation
+- Source registration: register only an approved, fingerprint-matched configuration
+- Output inspection: inspect active canonical, quality, reconciliation and consumption outputs
 
-- Python
-- `pytest`
-- Python standard-library CSV and JSON support
-- A documented currency reference set or ISO 4217 package selected during implementation
+The README will document actual commands after implementation establishes their behavior.
 
-Additional dependencies should be avoided unless they materially improve implementation clarity.
+## Reproducibility
+
+- Identical inputs and approved rules produce equivalent canonical and consumption outputs.
+- Snapshot identity and source file fingerprints establish execution context.
+- No candidate output activates until reconciliation and validation succeed.
+- Error evidence identifies stage and actionable cause.
+
+## Repository and Data Organization
+
+Material areas should distinguish:
+
+- Original business reference artifacts
+- Original reference datasets
+- Development lifecycle documentation
+- Operational input datasets
+- Unfamiliar onboarding datasets
+- Proposed source configurations
+- Approved source configurations
+- Reusable source code
+- Operational AI instructions
+- Automated tests and fixtures
+- Candidate and active outputs
+- AI interaction evidence
+- Human approval evidence
+- Quality Engineering evidence
+
+The original datasets must remain unchanged. Proposed configurations must not be discoverable as active operational rules. Evidence artifacts must not activate sources.
 
 ## Test Strategy
 
-Use `pytest` for:
+Use `pytest` and independent expected outcomes for:
 
-- Mapping unit tests
-- Canonical model tests
-- Decimal conversion tests
-- Trade-value calculation tests
-- Currency normalization tests
-- Missing-value tests
-- Duplicate and composite-key tests
-- Reconciliation tests
-- Consumption tests
-- Pipeline error tests
-- AI proposal structural validation tests
+- Source registry and configuration validation
+- Canonical model and units mapping
+- Mapping authority and runtime consumption
+- Profiling and structural compatibility
+- Exact numeric parsing and multiplication
+- Financial boundaries
+- Currency normalization and support
+- Missing and invalid values
+- Exact and normalized duplicates
+- Identifier conflicts and invalid group members
+- Cross-source identifier preservation
+- Row-level reconciliation
+- Financial reconciliation
+- Candidate serialization reconciliation
+- Consumption signed and gross values
+- Snapshot success and replacement
+- Publication failure protection
+- AI proposal isolation
+- Approval fingerprint verification
+- Generic unfamiliar-source onboarding
+- Existing source regression
 
-## Test Coverage
+## Approved Baseline Verification
 
-| Area | Required Coverage |
-|---|---|
-| Source ingestion | Both source schemas and malformed input |
-| Mapping | Every source field and derived field |
-| Completeness | Null, empty and whitespace-only values |
-| Numeric validity | Positive, negative, zero, fractional and non-numeric values |
-| Currency | Case, whitespace, missing, invalid and unsupported values |
-| Duplicate | Exact, conflicting, missing and cross-source collision |
-| Identifier | Whitespace and case behavior |
-| Trade value | Approved formula, precision and serialization |
-| Reconciliation | Every Published, Quarantined and Excluded category |
-| Consumption | Currency-safe book/currency aggregation |
-| AI governance | Proposal, validation, approval and runtime separation |
-| Execution | Missing file and malformed configuration |
+The supplied baseline remains:
+
+- 20 Source A records
+- 20 Source B records
+- 40 total input records
+- 32 published
+- 7 quarantined
+- 1 excluded
+- 0 unaccounted
+
+Baseline consumption expectations and quarantined/excluded records remain in the approved Requirements Package and must be independently verified.
 
 ## Error Handling
 
-- Malformed record behavior remains a data-quality outcome unless a pipeline rule requires halt.
-- Missing or unreadable input causes pipeline-level failure.
-- Invalid approved configuration causes pipeline-level failure.
-- Unexpected execution exceptions include stage and actionable error detail.
-- Pipeline failures do not present false successful reconciliation.
+- Missing or unreadable required source: source-level/pipeline-level failure.
+- Missing required structure: source compatibility failure.
+- Invalid or unapproved configuration: pipeline-level failure before mapping use.
+- Malformed individual record: record-level quality findings unless a source-level rule requires termination.
+- Numeric unsupported condition: quality finding or pipeline failure according to its stage and approved rule.
+- Reconciliation failure: no snapshot activation.
+- Publication failure: preserve the previous snapshot.
 
-## Documentation
+## Product Usability
 
-The implementation README must include:
+The completed product should require no knowledge of the original development packages. Setup, Workflow A execution, Workflow B initiation, review and output inspection must be documented from the repository itself.
 
-- Prerequisites
-- Setup
-- Fixture location
-- Execution command
-- Output locations
-- Test command
-- Assumptions
-- Known limitations
+## Documentation Boundary
+
+The README is implementation documentation and belongs in later authorized work. Solution Design defines interfaces and usability requirements, not implemented commands or actual runtime evidence.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| FR-20 to FR-23 | Automated validation and clear execution | pytest suite and runner | Designed |
-| NFR-1 to NFR-17 | Maintainability, portability and reproducibility | Module structure and setup | Designed |
-| PAC-12 to PAC-14 | Observable test and error evidence | Test suite and execution output | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| FR-20 to FR-23, FR-24 to FR-28 | Execution, profiling and error handling |
+| NFR-1 to NFR-19 | Modularity, reproducibility, portability and snapshot safety |
+| PAC-12 to PAC-26 | Testability and acceptance coverage |

@@ -2,100 +2,79 @@
 
 ## Purpose
 
-This package defines the proposed solution design for a reusable AI-enabled Trade Data Product in a Global Markets context.
+This package defines the implementation-ready solution design for the reusable, AI-enabled Trade Data Product.
 
-It connects the approved business and product requirements to a canonical data contract, transformation approach, quality controls, consumption output, AI engineering workflow and verification strategy.
+## Package Scope
 
-## Scope
+Included:
 
-This package covers the product solution design and the engineering choices needed to implement it.
+- Canonical Trade model
+- Configuration-driven source registration and mappings
+- Bronze, Silver and Gold logical processing boundaries
+- Workflow A recurring processing
+- Workflow B controlled source onboarding
+- Profiling and compatibility checks
+- Financial precision and identifier-conflict handling
+- Reconciliation and snapshot publication
+- Consumption design
+- Operational AI and human approval controls
+- Requirements traceability and verification design
 
-Included scope:
+Excluded:
 
-- Canonical Trade model and output contract
-- Source-to-target mappings
-- Deterministic transformation and data-quality design
-- Duplicate and identifier handling
-- Record disposition and reconciliation
-- Currency normalization and financial precision policies
-- Reusable business consumption
-- AI-assisted source onboarding with human approval controls
-- Requirements-to-design traceability
-- Outstanding decisions requiring human confirmation
-
-Excluded scope:
-
-- Synthetic fixture creation
 - Implementation code
-- Dependency installation
-- Pipeline implementation
-- Package 3 — Implementation Plan
+- Runtime configurations
+- Operational prompt or skill files
+- Test fixtures
+- Source C definition or generation
+- Implementation planning
 
 ## Package Status
 
-Status: Draft proposed solution design awaiting consolidated human approval.
-
-No requirement or design decision is marked implemented or tested in this package.
-
-## Approved Inputs
-
-- Approved Requirements Package under `Requirements Package/`
-- Approved synthetic fixture scenarios and extended fixture scope
-- Approved composite uniqueness key `source_system + trade_id`
-- Confirmed proof-of-concept technology: Python, CSV, Python `Decimal`, and `pytest`
+Ready for independent human review after internal design audit. No implementation or runtime verification is claimed.
 
 ## Artifact Index
 
 | Artifact | Purpose |
 |---|---|
-| `01-architecture-and-alternatives.md` | Logical architecture and prototype technology direction |
-| `02-canonical-data-model.md` | Canonical Trade contract, key, data types and serialization |
-| `03-source-to-target-mappings.md` | Source A and Source B field mappings |
-| `04-transformation-and-data-quality.md` | Deterministic cleansing, validation and quality findings |
-| `05-synthetic-test-data-design.md` | Traceable fixture scenarios for implementation |
-| `06-reconciliation-and-exception-handling.md` | Dispositions, reconciliation and exception reporting |
-| `07-consumption-design.md` | Currency-safe consumption-ready business output |
-| `08-ai-engineering-and-governance.md` | AI-assisted source onboarding and human approval controls |
-| `09-engineering-quality-and-operations.md` | Testing, reproducibility, error handling and execution quality |
-| `10-decisions-and-trade-offs.md` | Consolidated decisions and approval dependencies |
-| `11-requirements-traceability.md` | Product requirement-to-design-to-verification traceability |
+| `01-architecture-and-alternatives.md` | Reusable architecture and operational workflows |
+| `02-canonical-data-model.md` | Canonical contract and precision |
+| `03-source-to-target-mappings.md` | Approved mappings and configuration authority |
+| `04-transformation-and-data-quality.md` | Cleansing, validity, conflicts and dispositions |
+| `05-synthetic-test-data-design.md` | Implementation and independent verification fixture strategy |
+| `06-reconciliation-and-exception-handling.md` | Record, financial and candidate reconciliation |
+| `07-consumption-design.md` | Consumption and snapshot publication |
+| `08-ai-engineering-and-governance.md` | Operational onboarding and approval integrity |
+| `09-engineering-quality-and-operations.md` | Testability, usability and operations |
+| `10-decisions-and-trade-offs.md` | Approved decisions and limitations |
+| `11-requirements-traceability.md` | Requirements-to-design traceability |
 
 ## Confirmed Technology
 
-- Python for ingestion, transformation, quality, reconciliation and consumption
-- CSV for source and output files
-- Python `Decimal` for exact decimal arithmetic
-- `pytest` for unit, integration and data-quality testing
-- Markdown and JSON for documentation and approved configuration
-- No live LLM dependency in runtime processing
+- Python
+- CSV
+- JSON configuration
+- Python `Decimal`
+- `pytest`
+- Markdown
+- No live AI dependency in recurring processing
 
-Technology choices support the current proof of concept and may evolve toward broader enterprise storage or ingestion components.
+## Core Design Principles
 
-## Design Principles
+- Preserve original source values and lineage.
+- Use canonical `units`, not `quantity`.
+- Use approved source configurations as runtime mapping authority.
+- Preserve exact decimal values and detect inexact arithmetic.
+- Resolve identifier conflicts before duplicate exclusion.
+- Keep findings, investigation status, dispositions and execution status separate.
+- Stage and reconcile candidate snapshots before activation.
+- Keep AI recommendations separate from approved operational rules.
+- Use a reusable engine for recurring processing and source onboarding.
 
-- Preserve source lineage and original values.
-- Separate operational canonical output from quality metadata where practical.
-- Apply deterministic and reproducible transformations.
-- Avoid silent record loss or unexplained duplication.
-- Use exact decimal arithmetic for financial values.
-- Prevent cross-currency monetary aggregation without approved FX conversion.
-- Treat AI recommendations as proposals until human-approved.
-- Keep runtime processing independent of live AI services.
-- Distinguish explicit requirements, derived requirements, proposed enhancements and pending decisions.
+## Source C Deferral
 
-## Outstanding Decisions
-
-- Negative, zero and fractional quantity and price outcomes
-- Financial precision, rounding and serialization policy
-- Currency validation reference and supported-currency scope
-- Trade-value calculation details and aggregation policy
-- Exception report fields and reconciliation categories
-- AI tool and evidence method
-
-No outstanding decision may be silently converted into an implemented business rule.
+Source C is reserved for independent Quality Engineering. This package defines no Source C schema, records, mappings or expected results.
 
 ## Approval and Progression
 
-This package requires consolidated human approval before implementation planning begins.
-
-After approval, the next development package is Package 3 — Implementation Plan. Synthetic datasets and implementation code remain outside Package 2.
+This package should not progress to implementation planning until independently reviewed and approved.

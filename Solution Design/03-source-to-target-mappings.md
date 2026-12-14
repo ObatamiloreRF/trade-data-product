@@ -2,63 +2,119 @@
 
 ## Scope
 
-Define deterministic mappings for both source schemas and identify the approved transformations, pending transformations and traceability for each field.
+Define the approved mappings and the configuration-driven mechanism that applies them at runtime.
 
-## Source A Mappings
+## Approved Source A Mapping
 
-| Source Field | Target Field | Transformation | Validation | Quality Behavior | Requirement ID | Status |
-|---|---|---|---|---|---|---|
-| `Trade_ID` | `trade_id` | Preserve source text; normalize approved identifier whitespace | Non-empty | Missing or whitespace-only value is Quarantined | MTR-1 | Approved key direction |
-| `Book` | `book` | Preserve text; no case change | Non-empty | Missing or whitespace-only value is Quarantined | MTR-2 | Proposed |
-| `Instrument` | `instrument` | Preserve text; no case change | Non-empty | Missing or whitespace-only value is Quarantined | MTR-3 | Proposed |
-| `Quantity` | `quantity` | Convert to Decimal | Numeric and approved boundary rule | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-4 | Proposed |
-| `Price` | `price` | Convert to Decimal | Numeric and approved boundary rule | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-5 | Proposed |
-| `Currency` | `currency` | Trim whitespace and uppercase | Three-letter code in approved reference | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-6 | Approved normalization; validation pending |
+| Source field | Target attribute | Treatment |
+|---|---|---|
+| `Trade_ID` | `trade_id` | Preserve value subject to approved outer-whitespace trimming |
+| `Book` | `book` | Preserve capitalization and meaningful internal whitespace |
+| `Instrument` | `instrument` | Preserve capitalization and meaningful internal whitespace |
+| `Quantity` | `units` | Precision-preserving decimal parsing |
+| `Price` | `price` | Precision-preserving decimal parsing |
+| `Currency` | `currency` | Trim outer whitespace, uppercase and validate |
 
-## Source B Mappings
+## Approved Source B Mapping
 
-| Source Field | Target Field | Transformation | Validation | Quality Behavior | Requirement ID | Status |
-|---|---|---|---|---|---|---|
-| `Transaction_Ref` | `trade_id` | Preserve source text; normalize approved identifier whitespace | Non-empty | Missing or whitespace-only value is Quarantined | MTR-7 | Approved key direction |
-| `Portfolio` | `book` | Preserve text; no case change | Non-empty | Missing or whitespace-only value is Quarantined | MTR-8 | Proposed |
-| `Security` | `instrument` | Preserve text; no case change | Non-empty | Missing or whitespace-only value is Quarantined | MTR-9 | Proposed |
-| `Units` | `quantity` | Convert to Decimal | Numeric and approved boundary rule | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-10 | Proposed |
-| `Trade_Price` | `price` | Convert to Decimal | Numeric and approved boundary rule | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-11 | Proposed |
-| `CCY` | `currency` | Trim whitespace and uppercase | Three-letter code in approved reference | Invalid or missing value becomes a finding; disposition follows approved rule | MTR-12 | Approved normalization; validation pending |
+| Source field | Target attribute | Treatment |
+|---|---|---|
+| `Transaction_Ref` | `trade_id` | Preserve value subject to approved outer-whitespace trimming |
+| `Portfolio` | `book` | Preserve capitalization and meaningful internal whitespace |
+| `Security` | `instrument` | Preserve capitalization and meaningful internal whitespace |
+| `Units` | `units` | Precision-preserving decimal parsing |
+| `Trade_Price` | `price` | Precision-preserving decimal parsing |
+| `CCY` | `currency` | Trim outer whitespace, uppercase and validate |
 
-## Derived Fields
+## Derived Attributes
 
-| Target Field | Derivation | Validation | Status |
-|---|---|---|---|
-| `source_system` | Set to `SOURCE_A` or `SOURCE_B` from the source adapter | Must be approved enum value | Approved direction |
-| `trade_value` | `quantity * price` using Decimal | Requires valid quantity and price and approved precision policy | Proposed; pending final approval |
+- `source_system` is derived from the approved source registry and never from source field values.
+- `trade_value` is derived as `units * price` after units and price pass validity checks.
 
-## Cleansing and Formatting Rules
+## Runtime Mapping Authority
 
-- Identifier casing is preserved.
-- Identifier and general text whitespace handling is limited to deterministic approved trimming.
-- Book and instrument values are not case-folded or semantically transformed.
-- Currency is stripped of surrounding whitespace and converted to uppercase.
-- Currency symbols are not inferred into currency codes.
-- Missing null, empty and whitespace-only values are distinguished from valid values.
-- Missing financial values are not imputed.
-- Missing identifiers are not generated.
+Approved JSON source configuration is the sole runtime mapping authority. The mapping engine must:
 
-## Mapping Governance
+1. Load the source registry entry.
+2. Verify that the referenced configuration identity exists and is approved.
+3. Verify the configuration fingerprint against its approval evidence.
+4. Load and validate the canonical source configuration.
+5. Verify required source columns exist.
+6. Verify every required canonical target is mapped exactly once.
+7. Verify mapped source fields exist in the source header.
+8. Verify supported transformation identifiers.
+9. Reject unknown canonical targets or unsupported transformations.
+10. Apply the loaded mapping while preserving source-row associations.
 
-- AI may propose mappings but may not directly change approved configuration.
-- Structural validation confirms source columns, canonical attributes and data types.
-- Human approval creates the runtime mapping configuration.
-- Runtime mapping loading validates the configuration against the canonical contract before processing begins.
+Structural validation alone does not make a configuration operational. The configuration must be consumed by the actual transformation engine.
+
+## Illustrative Approved Configuration Contract
+
+```json
+{
+  "source_identity": "SOURCE_A",
+  "configuration_id": "SOURCE_A_CONFIG_1",
+  "configuration_version": "1",
+  "structure": {
+    "required_columns": ["Trade_ID", "Book", "Instrument", "Quantity", "Price", "Currency"]
+  },
+  "mappings": {
+    "Trade_ID": { "target": "trade_id", "transformations": ["trim_outer_whitespace"] },
+    "Book": { "target": "book", "transformations": ["trim_outer_whitespace"] },
+    "Instrument": { "target": "instrument", "transformations": ["trim_outer_whitespace"] },
+    "Quantity": { "target": "units", "transformations": ["parse_exact_decimal"] },
+    "Price": { "target": "price", "transformations": ["parse_exact_decimal"] },
+    "Currency": { "target": "currency", "transformations": ["trim_outer_whitespace", "uppercase", "validate_supported_currency"] }
+  }
+}
+```
+
+The example is illustrative; its exact JSON schema is an implementation detail within this contract.
+
+## Source Registry
+
+The source registry contains operational routing and approval references, not mapping authority. A registry entry identifies:
+
+- Unique source identity
+- Operational input file association
+- Required or optional source participation
+- Approved configuration identity or version reference
+- Approval evidence reference
+
+Where source identity appears in the registry and configuration, their consistency must be validated before operational use.
+
+## Component Responsibilities and Integrity
+
+### Source configuration
+
+Contains source identity, configuration identity and version, required source columns, source-to-target mappings and approved supported transformations or validation rules.
+
+### Source registry
+
+Contains operational source identity, operational input file association, required or optional participation, approved configuration reference and approval evidence reference.
+
+### Approval evidence
+
+Remains separate from source configuration content and contains proposal reference, exact validated configuration fingerprint, human decision and clarification evidence, deterministic validation evidence, isolated trial evidence and approval context.
+
+Source identity references in the registry and configuration must match. The configuration fingerprint must be calculated from configuration content that does not contain the resulting fingerprint. Any configuration modification invalidates its prior approval association and requires revalidation and explicit approval. The fingerprint provides content integrity and traceability, not enterprise authentication.
+
+## Mapping and Configuration Failures
+
+- Missing mapping configuration: source-level or pipeline-level failure.
+- Invalid or unapproved configuration: no operational activation.
+- Modified configuration: approval fingerprint mismatch prevents use.
+- Missing required mapping: configuration validation failure.
+- Unsupported transformation identifier: candidate rejection or controlled enhancement request.
+- Missing required source column: source compatibility failure.
+- Duplicate source identity: registry validation failure.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| FR-3, MTR-1 to MTR-6 | Source A mappings | Source A adapter | Designed |
-| FR-4, MTR-7 to MTR-12 | Source B mappings | Source B adapter | Designed |
-| FR-6 to FR-9 | Canonical naming and provenance | Mapping and source-system enrichment | Designed |
-| DR-4 to DR-8 | Canonical text, quantity, price and currency fields | Mapping contract | Designed |
-| DR-11 to DR-12 | Approved text and identifier handling | Cleansing rules | Designed |
-| DR-17 | Currency normalization and validation | Currency component | Proposed validation reference |
-| PAC-3, PAC-10 | Mapping evidence and complete source coverage | Mapping test and traceability | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| FR-3 to FR-9, FR-27 | Approved mappings and configuration authority |
+| DR-4 to DR-8, DR-12, DR-17 | Source mappings and standardization |
+| DQR-9, DQR-28 to DQR-32 | Mapping compatibility and source integrity |
+| AIGR-9 to AIGR-12 | Proposal separation and runtime use |
+| PAC-3, PAC-10, PAC-20, PAC-22 | Mapping evidence and runtime activation |

@@ -2,109 +2,146 @@
 
 ## Scope
 
-This document defines the proposed logical architecture for the lightweight Trade Data Product, identifies major processing components, and records the approved implementation technology direction.
+Define the lightweight logical architecture for recurring processing and controlled source onboarding.
 
-## Architectural Constraints
+## Architectural Decisions
 
-- Run locally and reproducibly from documented commands.
-- Keep the proof of concept appropriately lightweight while preserving reusable boundaries.
-- Preserve source lineage and canonical traceability.
-- Keep runtime processing independent of live AI or external services.
-- Separate canonical trade records from quality findings and correction events.
-- Keep record-level quality failures distinct from pipeline-level failures.
-- Avoid cross-currency monetary aggregation without approved FX conversion.
-- Execute approved rules deterministically.
+- Use Python, CSV inputs and outputs, JSON source configuration and `pytest`.
+- Use one reusable deterministic processing engine for all approved sources.
+- Retain logical Bronze, Silver and Gold boundaries without separate infrastructure.
+- Keep source-specific behavior in approved configuration rather than hardcoded mapping dictionaries.
+- Keep runtime processing independent from live AI services.
+- Keep original source values, quality findings, canonical records and final dispositions separate.
+- Stage and validate a complete candidate snapshot before activating it.
 
-## Confirmed Technology Stack
+## Logical Layers
 
-| Layer | Technology | Rationale | Status |
-|---|---|---|---|
-| Language | Python | Readable, lightweight and suitable for the reusable proof-of-concept | Approved |
-| Source and output files | CSV | Directly supports the supplied schemas and portable local output | Approved |
-| Configuration and evidence | JSON and Markdown | Supports traceable mapping proposals and human-readable documentation | Approved |
-| Decimal arithmetic | Python `Decimal` | Avoids uncontrolled binary floating-point behavior | Approved |
-| Automated testing | `pytest` | Provides basic unit and executable validation tests | Approved |
-| Data quality execution | Python | Keeps validation logic readable and independently testable | Approved |
-| Consumption | Python CSV output or SQL-equivalent query | Supports one currency-safe reuse example | Approved |
-| AI runtime | None required | Operational pipeline remains deterministic and independent of an LLM | Approved |
+### Bronze — Source Investigation
+
+Responsibilities:
+
+- Read registered source files and attach source identity.
+- Preserve original source values and stable source-record references.
+- Check source structure and required columns.
+- Profile record counts, missing values, representations, identifiers, precision and currencies.
+- Detect unreadable or incompatible sources.
+- Produce observed characteristics without assigning unsupported business meaning.
+
+### Silver — Standardization and Validation
+
+Responsibilities:
+
+- Load approved source configuration.
+- Apply configuration-driven mappings.
+- Apply shared cleansing and approved source-specific normalization.
+- Preserve precision during numeric parsing and calculation.
+- Validate mandatory fields, financial boundaries and currencies.
+- Evaluate source-local identifier groups, including invalid members.
+- Resolve duplicate equivalence only after conflict precedence is established.
+- Calculate `trade_value`.
+- Produce quality findings and exactly one final disposition per successfully processed input record.
+
+### Gold — Product Preparation
+
+Responsibilities:
+
+- Prepare canonical published records.
+- Prepare quarantined and excluded records for traceability.
+- Prepare signed and gross traded-value consumption.
+- Reconcile source records, canonical results and consumption outputs.
+- Serialize and stage candidate outputs.
+- Validate candidate snapshot consistency.
+- Atomically activate only a successful snapshot.
 
 ## Logical Architecture
 
-```mermaid
-flowchart LR
-    SA[Source A CSV] --> IA[Source A Adapter]
-    SB[Source B CSV] --> IB[Source B Adapter]
-    IA --> M[Approved Mapping Configuration]
-    IB --> M
-    M --> T[Canonical Transformation]
-    T --> Q[Data Quality Engine]
-    Q --> D[Disposition Engine]
-    D --> P[Published Records]
-    D --> X[Quarantined Records]
-    D --> E[Excluded Duplicates]
-    Q --> F[Findings and Corrections]
-    P --> C[Reconciliation]
-    X --> C
-    E --> C
-    F --> C
-    P --> O[Consumption Output]
-    C --> S[Execution Summary]
+```text
+Source Registry + Approved Configurations
+                    |
+                    v
+Bronze: source read -> original-row traceability -> profiling -> compatibility
+                    |
+                    v
+Silver: configuration mapping -> cleansing -> Decimal processing -> quality
+                    -> identifier/conflict evaluation -> duplicate handling -> disposition
+                    |
+                    v
+Gold: row reconciliation -> financial reconciliation -> candidate canonical output
+                    -> candidate consumption -> serialization validation -> snapshot activation
+
+Workflow B: unfamiliar data -> profiling -> AI recommendations -> deterministic validation
+           -> human clarification/approval -> candidate trial -> approved registration
+           -> subsequent Workflow A processing
 ```
 
-## Component Responsibilities
+## Shared Components
 
 | Component | Responsibility |
 |---|---|
-| Source adapters | Read Source A and Source B CSV inputs and assign source provenance |
-| Mapping configuration | Hold approved source-to-canonical mappings |
-| Transformation engine | Apply canonical mappings and approved deterministic normalization |
-| Decimal calculation component | Convert numbers and calculate trade value exactly |
-| Currency component | Trim and uppercase currency codes; validate against an approved reference |
-| Data-quality engine | Apply completeness, validity, uniqueness and consistency rules |
-| Disposition engine | Assign Published, Quarantined or Excluded to every input record |
-| Reconciliation engine | Reconcile inputs to the three final dispositions |
-| Consumption engine | Produce the currency-safe consumption example |
-| Execution runner | Orchestrate processing and report pipeline failures |
-| AI onboarding workflow | Generate and validate mapping proposals outside runtime processing |
+| Source registry | Source identity, file association, required participation and approved configuration references |
+| Profiling engine | Reusable source investigation and recurring compatibility profiling |
+| Mapping engine | Configuration loading, mapping validation and canonical mapping execution |
+| Cleansing engine | Shared text, whitespace, currency and missing-value normalization rules |
+| Financial engine | Exact Decimal parsing, trade-value calculation and exact aggregation |
+| Quality engine | Rule findings, validity checks and correction traceability |
+| Duplicate engine | Identifier-group conflict precedence and equivalence evaluation |
+| Disposition engine | Published, Quarantined or Excluded assignment |
+| Reconciliation engine | Row-level, financial and candidate-output reconciliation |
+| Publication manager | Staging, manifest, validation and atomic activation |
+| AI onboarding adapter | Proposal preparation and evidence capture without runtime authority |
+| Approval registry | Human decision, configuration fingerprint and registration evidence |
 
-## Alternative Approaches
+## Operational Workflows
 
-| Alternative | Prototype Suitability | Decision |
+### Workflow A — Recurring Processing
+
+The runtime pipeline processes the complete collection of approved source snapshots, applying loaded approved configurations and preventing incomplete candidate publication.
+
+### Workflow B — Controlled Onboarding
+
+1. Receive and preserve the unfamiliar source unchanged.
+2. Establish an unapproved source identity.
+3. Execute reusable source profiling.
+4. Generate AI-assisted engineering recommendations.
+5. Identify semantic ambiguity and unsupported processing conditions.
+6. Deterministically validate the proposed configuration.
+7. Execute isolated trial processing using existing reusable components.
+8. Present recommendations, diagnostics, trial results and the exact candidate configuration for human review.
+9. Capture human clarification and modifications where required.
+10. Revalidate the candidate and repeat applicable trial processing whenever it changes.
+11. Obtain explicit final human approval of the exact validated and trial-tested configuration.
+12. Create approval evidence and verify configuration integrity.
+13. Register the approved source.
+14. Establish eligibility for subsequent Workflow A execution.
+
+Trial processing never activates the source or replaces the active snapshot.
+
+## Alternatives and Rejection Criteria
+
+| Alternative | Decision | Rationale |
 |---|---|---|
-| Python and CSV | Approved |
-| Python and SQLite | Optional only if testing benefits justify it |
-| SQL-only pipeline | Rejected as the sole implementation |
-| Notebook | Rejected |
-| Live LLM in runtime | Rejected |
-| Warehouse or orchestration platform | Rejected |
+| Python and CSV | Approved | Lightweight, portable and sufficient for the prototype |
+| Python and SQLite | Not required | No approved benefit currently outweighs the additional state model |
+| SQL-only pipeline | Rejected | It would reduce portability and reuse of profiling and AI onboarding utilities |
+| Separate transformation pipeline per source | Rejected | It conflicts with reusable configuration-driven processing |
+| Live AI in recurring runtime | Rejected | Recurring processing must be deterministic and independent |
+| Warehouse or orchestration platform | Rejected | It exceeds the approved lightweight scope |
 
-## Processing Stages
+## Failure Behavior
 
-1. Read approved source CSV files.
-2. Assign source-system provenance.
-3. Apply approved mapping configuration.
-4. Normalize approved text and currency fields.
-5. Convert quantity and price using `Decimal`.
-6. Apply completeness and validity findings.
-7. Apply correction rules and revalidate where applicable.
-8. Evaluate duplicate and composite-key behavior.
-9. Assign exactly one final disposition.
-10. Reconcile all inputs.
-11. Publish canonical records and a currency-safe consumption output.
-
-## Failure Handling
-
-Pipeline failures stop execution with a stage-specific actionable error. Record-level failures are findings that lead to correction, quarantine or exclusion and remain included in reconciliation.
+- Source-level failure blocks the affected source or required consolidated snapshot where applicable.
+- Record-level failure produces findings and an approved final disposition.
+- Pipeline-level failure identifies the stage and prevents candidate activation.
+- A successfully completed run may contain quarantined or excluded records.
+- An incomplete, unreconciled or failed run must not replace the last successful snapshot.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| BR-1, BR-2 | Common canonical processing for both sources | Adapters and transformation engine | Designed |
-| FR-1 to FR-5 | Read and map both schemas | Source adapters and mapping configuration | Designed |
-| FR-13 to FR-15 | Publish and reconcile all records | Output and reconciliation components | Designed |
-| FR-16 | Currency-safe consumption | Consumption engine | Designed |
-| FR-18 to FR-19 | Separate AI proposals from runtime execution | AI workflow boundary | Designed |
-| FR-20 to FR-23 | Testing, setup and error handling | Execution runner and pytest suite | Designed |
-| NFR-1 to NFR-17 | Modular, portable, reproducible implementation | Logical architecture | Designed |
-| PAC-1 to PAC-14 | Observable outputs for product validation | Complete architecture | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| FR-1 to FR-5, FR-24 to FR-28 | Shared recurring processing and source compatibility |
+| FR-25 to FR-27 | Profiling and controlled source onboarding |
+| DR-1 to DR-28 | Bronze/Silver/Gold canonical processing and snapshot contract |
+| DQR-24 to DQR-33 | Record and snapshot reconciliation |
+| NFR-1 to NFR-19 | Reuse, reproducibility and snapshot safety |
+| PAC-19 to PAC-26 | Snapshot, profiling and onboarding acceptance coverage |

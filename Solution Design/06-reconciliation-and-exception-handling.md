@@ -2,106 +2,124 @@
 
 ## Scope
 
-Define record dispositions, reconciliation, exception reporting, correction traceability and pipeline failure behavior.
+Define dispositions, quality findings, two reconciliation stages and pipeline failure behavior.
 
-## Record Dispositions
+## Final Dispositions
 
-Every input record receives exactly one mutually exclusive final disposition:
+Every input record in a successfully completed run has exactly one mutually exclusive disposition:
 
 | Disposition | Meaning |
 |---|---|
-| Published | Record passes approved validation and appears in canonical output |
-| Quarantined | Record requires investigation or is excluded under an approved quarantine rule |
-| Excluded | Record is intentionally excluded, such as an exact duplicate copy or approved processing exclusion |
+| Published | The record passes all publication requirements |
+| Quarantined | The record is missing, invalid, conflicting or unresolved |
+| Excluded | A redundant valid copy is intentionally omitted under approved duplicate handling |
 
-## Reconciliation Formula
+A record may have multiple findings, but one final disposition.
 
-```text
-Total input records
-= Published records
-+ Quarantined records
-+ Excluded records
-```
+## Stage 1 — Pre-Publication Record and Financial Reconciliation
 
-A successful run must account for every input record exactly once. Quality findings do not add or subtract from reconciliation counts and may affect multiple records or rules.
+Verify:
 
-## Correctable Records
+- Every input record has a source snapshot and source-record identity.
+- Every input record has exactly one final disposition.
+- Published + Quarantined + Excluded equals total input records.
+- No input record is silently lost or unexpectedly introduced.
+- Source-record identities remain associated with the correct canonical values.
+- Mapped canonical attributes correspond to the source row.
+- `trade_value` equals `units * price` for published records.
+- Financial precision is preserved.
+- Published identities satisfy `(source_system, trade_id)` uniqueness.
+- Duplicate exclusions reference valid resolved equivalent groups.
+- Conflict groups quarantine every member.
+- Invalid identifier-group members remain accountable.
 
-A record may be Published after a deterministic approved correction only when:
+This stage cannot rely only on aggregate counts.
 
-- The correction rule is approved
-- The original value remains available
-- The correction event is logged
-- The record passes revalidation
-- The final disposition remains mutually exclusive
+## Stage 2 — Candidate Output Reconciliation
+
+After canonical and consumption candidate outputs are generated and serialized:
+
+- Verify canonical output schema.
+- Reassociate each canonical row with its source record.
+- Verify exact serialized financial values.
+- Verify trade counts in consumption.
+- Verify signed traded value sums signed trade values.
+- Verify gross traded value sums absolute trade values.
+- Verify grouping remains by book and currency.
+- Verify no monetary values span currencies.
+- Verify candidate canonical and consumption data share the same snapshot identity.
+- Verify no candidate output represents a different run.
+
+Both stages must succeed before publication activation.
 
 ## Quality Findings
 
-Proposed exception fields:
+Keep quality findings separate from dispositions. A finding includes:
 
-- `finding_id`
-- `source_system`
-- `source_row`
-- `source_trade_id`
-- `rule_id`
-- `field_name`
-- `reason_code`
-- `severity`
-- `original_value`
-- `corrected_value`
-- `final_disposition`
-
-Quality findings remain separate from the core canonical dataset.
+- Finding ID
+- Snapshot ID
+- Source identity and file identity
+- Source-record ordinal and physical line if both are relevant
+- Rule ID
+- Field or structural condition
+- Reason code
+- Original value
+- Normalized or corrected value
+- Identifier-group association
+- Human investigation status
+- Final disposition when established
 
 ## Correction Traceability
 
-Each correction event includes:
+A correction may be used only for an approved deterministic rule. Record:
 
 - Before value
 - After value
 - Rule ID
-- Correction timestamp or execution ID, if implementation metadata is retained
-- Source lineage
+- Source-record reference
+- Revalidation result
 - Final disposition
 
-## Duplicate and Exception Traceability
+## Duplicate and Conflict Traceability
 
-- Exact duplicate copies are Excluded with source row and duplicate representative information.
-- Conflicting duplicate groups are Quarantined without arbitrary selection.
-- Cross-source collisions remain separate Published records where otherwise valid.
-- Missing identifiers are Quarantined and never receive generated replacements.
+- Valid redundant copies include the retained representative and excluded source-row references.
+- Conflict groups include every quarantined source record.
+- Cross-source collisions remain separate source records.
+- Missing identifiers remain quarantined and cannot be invented.
+- Invalid group members remain associated with the unresolved identifier group.
 
 ## Execution Summary
 
-The summary should include:
+The summary must identify:
 
-- Total input records
-- Published record count
-- Quarantined record count
-- Excluded record count
-- Finding count
-- Correction count
-- Reconciliation status
+- Run or snapshot identity
+- Source identities and file fingerprints
+- Input count
+- Published, quarantined and excluded counts
+- Disposition reconciliation status
+- Finding count and correction count
+- Candidate canonical and consumption validation status
 - Pipeline stage status
+- Active or failed publication status
 
-## Pipeline-Level Failure Handling
+## Pipeline Failure Handling
 
-Pipeline failures include unreadable files, missing required inputs, invalid configuration or unexpected execution-stage errors. A pipeline failure:
+Pipeline failures include missing or unreadable required sources, missing or invalid configuration, structural incompatibility, transformation failure, reconciliation failure or publication failure. A pipeline failure:
 
-- Identifies the failed stage
-- Provides an actionable error
-- Does not present a false successful reconciliation
-- Does not silently process partial output
+- Identifies the failed stage.
+- Preserves the previous successful snapshot.
+- Does not present a successful reconciliation.
+- Does not activate a partial candidate snapshot.
 
-## Record-Level Failure Handling
+## Independent Quality Engineering
 
-Record-level findings create traceable outcomes but do not inherently stop the pipeline unless a required configuration or system-level constraint fails.
+The reconciliation engine provides runtime controls. Independent Quality Engineering must independently establish expected source rows, dispositions, canonical values and consumption values rather than relying only on self-consistency checks.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| FR-14, FR-15 | Exception and reconciliation outputs | Disposition and reconciliation components | Designed |
-| DQR-20 to DQR-27 | Traceable findings and reconciliation | Exception report and summary | Designed |
-| FR-22, NFR-11 to NFR-13 | Failure separation and clear errors | Execution runner | Designed |
-| PAC-5, PAC-6, PAC-14 | Observable reconciliation evidence | pytest and execution summary | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| BR-5, BR-12 | Traceable record reconciliation and publication integrity |
+| FR-14 to FR-15 | Reconciliation and exception outcomes |
+| DQR-20 to DQR-27, DQR-33 | Findings, dispositions and record reconciliation |
+| PAC-6, PAC-23 | Row-level and complete reconciliation evidence |

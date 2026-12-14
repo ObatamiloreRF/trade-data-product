@@ -2,108 +2,78 @@
 
 ## Scope
 
-Define the canonical Trade entity, approved key design, field semantics, nullability, numeric and currency policies, and published serialization contract.
+Define the canonical Trade entity, source identity, precision contract and published output representation.
 
 ## Canonical Trade Entity
 
-One canonical record represents one source trade record that is eligible for publication.
+One canonical record represents one accepted source trade row.
 
-## Attribute Specification
+| Attribute | Type | Required | Definition | Source or derivation |
+|---|---|---|---|---|
+| `trade_id` | String | Yes | Identifier assigned by the originating source | Mapped source identifier |
+| `source_system` | String | Yes | Approved source identity | Derived from source registry |
+| `book` | String | Yes | Business book or portfolio | Approved source mapping |
+| `instrument` | String | Yes | Financial instrument | Approved source mapping |
+| `units` | Exact decimal | Yes | Signed number of units traded | Source A `Quantity`; Source B `Units` |
+| `price` | Exact decimal | Yes | Price per unit in the trade currency | Source A `Price`; Source B `Trade_Price` |
+| `currency` | String | Yes | Currency for the trade price and value | Source A `Currency`; Source B `CCY` |
+| `trade_value` | Exact decimal | Yes | Units multiplied by price | Derived after validity checks |
 
-| Attribute | Type | Required | Definition | Source | Validation |
-|---|---|---|---|---|---|
-| `trade_id` | String | Yes | Source-local trade identifier, preserved case | Source A `Trade_ID`; Source B `Transaction_Ref` | Non-empty after approved whitespace handling |
-| `source_system` | String enum | Yes | Originating source identifier | Assigned `SOURCE_A` or `SOURCE_B` | Must equal an approved source value |
-| `book` | String | Yes | Trading book or portfolio identifier | Source A `Book`; Source B `Portfolio` | Non-empty; no case change without approval |
-| `instrument` | String | Yes | Security or instrument identifier | Source A `Instrument`; Source B `Security` | Non-empty; preserve source meaning and case |
-| `quantity` | Decimal | Yes | Trade quantity or units | Source A `Quantity`; Source B `Units` | Decimal conversion; boundary policy applied |
-| `price` | Decimal | Yes | Executed trade price | Source A `Price`; Source B `Trade_Price` | Decimal conversion; boundary policy applied |
-| `currency` | String(3) | Yes | ISO-style currency code | Source A `Currency`; Source B `CCY` | Trimmed, uppercased and validated against approved reference |
-| `trade_value` | Decimal | Yes | Quantity multiplied by approved price | Derived | Exact Decimal calculation; no premature rounding |
+The canonical attribute is `units`; `quantity` is not a canonical attribute. Original source columns remain `Quantity` and `Units` respectively.
 
-## Granularity
+## Granularity and Identity
 
-- The canonical output is grain-preserved: one Published record per accepted source trade row.
-- Quality metadata is not embedded in the core canonical model.
-- Exact duplicates remain one record or none only after approved duplicate disposition.
-- Conflicting groups are excluded from Publication and remain Quarantined.
-- Cross-source records sharing `trade_id` remain separate.
+- Grain: one accepted source trade row.
+- Source-local uniqueness: `(source_system, trade_id)`.
+- This key does not establish global economic trade uniqueness.
+- Cross-source records remain separate without an approved economic matching rule.
+- Missing identifiers are quarantined and never generated.
 
-## Identifier and Key Design
+## Mandatory Attributes
 
-The canonical uniqueness key is:
+All eight canonical attributes are required for published records. Missing mapped attributes remain quality findings and cannot be inferred or imputed. `source_system` is derived from validated source registration, and `trade_value` is derived only after units and price pass validation.
+
+## Financial Precision
+
+- Parse original numeric text into `Decimal` values without binary floating-point conversion.
+- Preserve significant values and exponent information sufficiently for equivalence and calculation.
+- No intermediate rounding or unapproved publication rounding.
+- `trade_value = units * price` for eligible records.
+- Signed and gross traded values remain distinct in consumption.
+- Currency values are normalized only through approved trimming and uppercasing.
+
+## Decimal Arithmetic Context
+
+The implementation must determine sufficient arithmetic precision from the operands and required operations rather than applying an arbitrary financial size or scale limit. Multiplication precision and exponent alignment must be checked for exactness. Inexact arithmetic, overflow or unsupported numeric conditions must produce a traceable quality or pipeline failure as appropriate.
+
+## Output Contract
 
 ```text
-(source_system, trade_id)
+trade_id,source_system,book,instrument,units,price,currency,trade_value
 ```
 
-Rules:
+Output serialization must be exact decimal text and must not convert values to binary floats. It must not introduce a fixed scale or rounding policy that is not approved. Original source text remains in lineage and evidence structures; canonical serialization is a deterministic representation of the accepted numeric value.
 
-- Composite-key evaluation occurs after approved identifier whitespace normalization.
-- Identifier case is preserved and is not normalized case-insensitively.
-- Missing identifiers are Quarantined.
-- Replacement identifiers are prohibited.
-- Cross-source identical identifiers remain distinct.
+## Operational Metadata
 
-## Decimal and Precision Policy
+Operational metadata remains separate and includes:
 
-- Quantity and price are converted using `Decimal`.
-- Binary floating-point conversion is prohibited for canonical financial calculations.
-- The exact formula is `trade_value = quantity * price` for valid accepted records.
-- Precision and rounding are not finalized; no intermediate rounding is allowed in the initial design.
-- Serialization will define a documented scale and rounding policy before implementation, as a material financial decision.
-- Signed trade value and gross traded value are distinct concepts; aggregation must not imply gross value unless quantity and sign behavior are explicitly documented.
-
-## Proposed Equity-Focused Financial Assumptions
-
-These assumptions require explicit human confirmation:
-
-- Negative quantities may represent signed activity.
-- Zero quantities are invalid.
-- Fractional quantities are permitted.
-- Negative prices are invalid.
-- Zero prices are invalid.
-- Fractional prices are permitted.
-
-A proposed rule must not be applied as an established rule until approved.
-
-## Nullability
-
-- All canonical fields are required for Published records.
-- Missing canonical values are represented in quality findings or quarantined records, not invented.
-- `trade_value` is null only for a non-published candidate and must never be silently defaulted.
-
-## Operational Quality Metadata
-
-Separate quality metadata will include:
-
-- Source system
-- Source row reference
-- Original and corrected values
-- Quality reason codes
-- Correction event
+- Source identity and file identity
+- Snapshot identity
+- CSV ordinal and physical line where both are required
+- Original source values
+- Normalized values
+- Quality findings
+- Correction events
+- Duplicate-group associations
 - Final disposition
-- Reconciliation identifier
-
-## Output Serialization
-
-Proposed CSV output columns:
-
-```text
-trade_id,source_system,book,instrument,quantity,price,currency,trade_value
-```
-
-The exact decimal serialization, column order and file naming are implementation-ready design choices to be confirmed during Package 3.
+- Reconciliation results
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| BR-2, BR-3 | Canonical attributes and source provenance | Canonical entity | Designed |
-| FR-5, FR-9 | Source fields map to canonical model | Mapping contract | Designed |
-| FR-10 | Proposed quantity-times-price calculation | Trade-value derivation | Pending final financial approval |
-| DR-1 to DR-13 | Canonical granularity and types | Canonical model | Designed |
-| DR-14 to DR-21 | Decimal and financial boundary policy | Numeric and financial policy | Proposed; pending confirmation |
-| DR-22 to DR-24 | Reusable canonical output contract | Output serializer | Designed |
-| DQR-18 to DQR-19 | Composite source-local key | Identifier design | Previously approved direction |
-| PAC-3, PAC-4, PAC-7, PAC-9 | Observable canonical mapping, numeric and output evidence | Canonical contract | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| DR-1 to DR-28 | Canonical grain, attributes, identity, precision and output |
+| FR-5 to FR-10 | Mapping and derived trade-value calculation |
+| DQR-1 to DQR-33 | Canonical completeness, validity and reconciliation |
+| PAC-9, PAC-15 to PAC-17, PAC-22, PAC-25 | Observable canonical contract and financial evidence |

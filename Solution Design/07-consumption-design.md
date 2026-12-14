@@ -1,73 +1,91 @@
-# Consumption Design
+# Consumption and Snapshot Publication
 
 ## Scope
 
-Define the reusable consumption output and primary currency-safe business aggregation.
+Define the single authoritative currency-safe consumption contract and manifest-controlled snapshot publication design.
 
-## Primary Consumption Example
+## Consumption Contract
 
-The primary example is traded value by book and currency, with trade count included.
-
-No monetary values are aggregated across currencies.
-
-## Proposed Consumption Dimensions
-
-- `book`
-- `currency`
-- `trade_value` or approved gross/signed measure
-- `trade_count`
-
-## Aggregation Rule
+Canonical consumption output:
 
 ```text
-Trade count = count of Published canonical trades in the book/currency group
-Traded value = sum of approved trade_value values within the same book/currency group
+book,currency,trade_count,signed_traded_value,gross_traded_value
 ```
 
-The currency dimension is mandatory for monetary aggregation.
+Definitions:
 
-## Currency Handling
+- `book`: published canonical book grouping dimension.
+- `currency`: published canonical currency grouping dimension.
+- `trade_count`: number of published canonical records in the book/currency group.
+- `signed_traded_value`: exact sum of signed individual `trade_value` values in the group.
+- `gross_traded_value`: exact sum of absolute individual `trade_value` values in the group.
 
-- Currency values are normalized before aggregation.
-- No FX conversion is performed.
-- A group is not combined with any different currency code.
-- Unsupported currency values are not Published until an approved validation policy permits them.
+The canonical Trade model retains one record-level `trade_value = units * price` attribute. Consumption derives the two approved monetary measures from published canonical trade values.
 
-## Trade-Value Interpretation
+## Aggregation Rules
 
-- `trade_value` is quantity multiplied by price.
-- Negative quantities may produce signed values under the proposed equity rule.
-- The consumption output must label the measure clearly if signed values are used.
-- Gross monetary value requires a separate approved gross calculation and must not be mislabeled as net or signed traded value.
+- Group by `book` and `currency` only.
+- Use exact Decimal arithmetic.
+- Do not apply FX conversion or combine currencies.
+- Do not introduce profit and loss, exposure, cash flow or portfolio valuation.
+- Deterministic ordering must be established before serialization.
 
-## Consumption Output Contract
+## Consumption Reconciliation
 
-Proposed CSV columns:
+Before publication, reconcile consumption with the candidate canonical output:
 
-```text
-book,currency,trade_count,traded_value
-```
+- Canonical record membership
+- Trade count
+- Signed traded-value sum
+- Gross traded-value sum
+- Currency boundaries
+- Snapshot identity
+- Deterministic ordering
 
-If separate net and gross measures are approved, add separate columns rather than combining or ambiguous naming.
+## Output Serialization
 
-## Alternative Consumption Examples
+Serialize canonical and consumption decimal values deterministically without binary floating-point conversion. No fixed scale or unapproved rounding policy is introduced. Original source representations remain in lineage evidence.
 
-- Volume by currency
-- Trade count by book
-- Trade count by instrument
+## Full Snapshot Publication Lifecycle
 
-Volume by currency can supplement the primary example and does not require FX conversion.
+1. Establish a candidate run identity.
+2. Generate candidate canonical and exception outputs in staging.
+3. Generate candidate consumption output from candidate canonical records.
+4. Complete record and financial reconciliation.
+5. Serialize candidate outputs.
+6. Reconcile serialized canonical and consumption content.
+7. Create a complete candidate snapshot manifest.
+8. Atomically activate the manifest only after every check succeeds.
+9. Record the newly active snapshot and preserve execution evidence.
 
-## Independently Defined Baseline Results
+The active manifest identifies the currently successful canonical, consumption and exception outputs for the run.
 
-Package 4 or Package 5 will verify consumption results independently of implementation behavior. Baseline expected totals must be calculated from approved source values and separately recorded.
+## Publication Safety
+
+- Missing or unreadable required source: no activation.
+- Incompatible required structure: no activation.
+- Invalid or unapproved configuration: no activation.
+- Transformation or financial calculation failure: no activation.
+- Record or candidate-output reconciliation failure: no activation.
+- Serialization or publication failure: no activation.
+- A successful snapshot containing fewer records replaces the previous snapshot without historical accumulation.
+- The previous successful snapshot remains active until atomic manifest activation succeeds.
+
+Consumers resolve the active manifest once per logical read operation so canonical and consumption outputs originate from the same snapshot.
+
+## Scope Boundaries
+
+- No FX conversion or cross-currency aggregation.
+- No profit, risk, exposure, cash flow or position valuation measures.
+- No append, upsert, historical accumulation or trade correction versioning.
+- No streaming or automated scheduling requirement.
 
 ## Requirements Mapping
 
-| Requirement ID | Design Decision | Design Component | Status |
-|---|---|---|---|
-| BR-4 | Reusable consumption output | Consumption engine | Designed |
-| FR-16 | At least one consumption example | Traded value by book/currency | Designed |
-| DR-25 to DR-26 | Currency-safe aggregation | Consumption grouping | Designed |
-| PAC-8 | Observable and documented consumption evidence | pytest or output validation | Verification pending |
-| PAC-9 | Consolidated canonical output available | Publication stage | Verification pending |
+| Requirements | Design coverage |
+|---|---|
+| FR-16, FR-24, FR-28 | Consumption and snapshot processing |
+| DR-25 to DR-26 | Currency-safe signed and gross consumption |
+| DQR-33 | Candidate reconciliation and snapshot integrity |
+| NFR-5, NFR-17 to NFR-19 | Reproducibility and snapshot safety |
+| PAC-8, PAC-19, PAC-23, PAC-24 | Consumption and replacement evidence |
